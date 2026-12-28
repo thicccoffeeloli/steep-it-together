@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steep It Together — Settings</title>
+    <link rel="icon" type="image/png" href="Images/teabag-rooibos.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=20261228b">
+</head>
+
+<body>
+    <header class="site-header">
+        <a class="brand" href="index.html" title="Steep It Together - home">
+            <span class="brand-badge"><img src="Images/teabag-rooibos.png" alt=""></span>
+            <span class="brand-name">Steep <span class="brand-amp">it</span> Together</span>
+        </a>
+        <nav class="site-nav" aria-label="Pages">
+            <a class="nav-tag" href="index.html"><span class="nav-emoji" aria-hidden="true">🫖</span><span class="nav-label">Brew</span></a>
+            <a class="nav-tag" href="log.html"><span class="nav-emoji" aria-hidden="true">📖</span><span class="nav-label">Log</span></a>
+            <a class="nav-tag" href="reference.html#notes"><span class="nav-emoji" aria-hidden="true">📝</span><span class="nav-label">Notepad</span></a>
+            <a class="nav-tag is-active" aria-current="page" href="settings.html"><span class="nav-emoji" aria-hidden="true">⚙️</span><span class="nav-label">Settings</span></a>
+        </nav>
+    </header>
+    <h1>⚙️ Settings</h1>
+
+    <div class="notes-page settings-section">
+        <h2>Display</h2>
+        <p class="note-callout" data-callout-id="settings-display">Which look each page starts with: <strong>icon mode</strong> shows each
+            ingredient's picture, <strong>word mode</strong> shows its name. It applies everywhere at once -
+            the ingredients list, the cauldron, and the graphs. You can still flip a single page on the
+            spot with its own button; this is just what you get when a page opens. Saved to your repo, so
+            it follows you to your other devices.</p>
+        <div class="settings-mode-row">
+            <span id="display-mode-switch"></span>
+            <span id="settings-status" class="settings-status" role="status"></span>
+        </div>
+    </div>
+
+    <div class="notes-page settings-section">
+        <h2>Your data</h2>
+        <p class="note-callout" data-callout-id="settings-data">Move your data between devices, or keep a backup. Export downloads everything
+            below as one file; Import replaces everything with whatever file you pick, so back up with Export
+            first if you're not sure.</p>
+        <p class="settings-note"><strong>Included:</strong> ingredients, brew log, potential pairings, colours, blocked pairs, all the reference lists, any tabs you've added, and these settings.</p>
+        <p class="settings-note"><strong>Not included:</strong> uploaded pictures (ingredient icons, drink photos) - those live in the repo's Images folder.</p>
+        <button id="export-data-btn">⬇️ Export all data</button>
+        <div class="data-import-row">
+            <input type="file" id="import-data-input" accept="application/json">
+            <button id="import-data-btn">⬆️ Import</button>
+        </div>
+    </div>
+
+    <div class="notes-page settings-section" id="share-section">
+        <h2>Share with a friend</h2>
+        <p class="note-callout" data-callout-id="settings-share-links">Send a friend one of these links. They get <strong>their own log</strong>, starting with your
+            ingredients and saved in their own browser - no account needed. They can't change anything of yours.</p>
+        <p class="settings-note"><strong>A. My ingredients + a look at my brews</strong> - they can also read your log, ratings and brew notes (not your Notepad). Anyone who has this link can.</p>
+        <div class="settings-share-row">
+            <input type="text" id="friend-link-a" readonly value="Loading...">
+            <button id="copy-friend-link-a" type="button" disabled>📋 Copy link A</button>
+        </div>
+        <p class="settings-note"><strong>B. Just my ingredients</strong></p>
+        <div class="settings-share-row">
+            <input type="text" id="friend-link-b" readonly>
+            <button id="copy-friend-link-b" type="button">📋 Copy link B</button>
+        </div>
+        <p class="settings-note" id="friends-status"></p>
+        <button id="friends-update-btn" type="button">🔄 Update my friends' copy now</button>
+        <button id="friends-new-link-btn" type="button" disabled>🔒 Make a new link A</button>
+    </div>
+
+    <div class="notes-page settings-section">
+        <h2 id="connection-title">GitHub connection</h2>
+        <p class="note-callout" data-callout-id="settings-github" id="connection-note">This device is connected to a GitHub repo for syncing (see github-storage.js).
+            Only needed if you're switching to a different repo or token.</p>
+        <button id="gh-disconnect-btn">🔌 Disconnect / change repo</button>
+    </div>
+
+    <script src="github-storage.js?v=20261228b"></script>
+    <script src="app-settings.js?v=20261228b"></script>
+    <script src="tooltip.js?v=20261228b"></script>
+    <script src="ui.js?v=20261228b"></script>
+    <script src="settings.js?v=20261228b"></script>
+</body>
+
+</html>

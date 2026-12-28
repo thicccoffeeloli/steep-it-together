@@ -1,0 +1,3747 @@
+/* ===== Theme variables =====
+   Defining the palette once here means every rule below just references a
+   name (var(--accent), etc.) instead of repeating hex codes everywhere.
+   Change a color in one place and it updates the whole site - same idea as
+   setting a handful of constants at the top of an R script instead of
+   hardcoding a value in every function that uses it. */
+:root {
+    --bg: #f6f1e6;           /* warm parchment page background */
+    --card-bg: #fffaf1;      /* slightly lighter cream for cards */
+    --ink: #2e2a24;          /* near-black warm charcoal for text */
+    --ink-soft: #6b6155;     /* muted brown-grey for secondary text */
+    --border: #ddcfb4;       /* soft warm border, replaces harsh black */
+    --accent: #5b2a86;       /* deep plum - the "witchy" color */
+    --accent-dark: #3d1c5c;  /* darker plum for headings/hover */
+    --accent-soft: #ece1f7;  /* pale plum for pill backgrounds */
+    --gold: #d9a441;         /* warm gold for the active Hot/Cold tag */
+    --cauldron: #241a30;     /* near-black plum for the cauldron */
+    --shadow: 0 2px 8px rgba(61, 28, 92, 0.12);
+
+    /* Notebook/journal dress-up (see .notebook-page, .washi-tape below) -
+       kept as its own small palette since it's decorative, not structural. */
+    --paper-line: rgba(91, 42, 134, 0.08);  /* faint ruled line, tinted plum rather than flat grey */
+    --margin-rule: #dfa2ab;                 /* soft dusty rose - the classic notebook margin line, softened to fit the palette */
+    --tape-gold: rgba(217, 164, 65, 0.65);
+    --tape-rose: rgba(223, 162, 171, 0.7);
+    --tape-plum: rgba(91, 42, 134, 0.4);
+    --hand-font: 'Palatino Linotype', 'Book Antiqua', Palatino, serif; /* was a separate script font - unified with the rest of the site per request; still its own token if you want it back to something distinct later */
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* ===== Sticky-note tooltip (tooltip.js) - loaded on every page, replaces
+   the native browser tooltip everywhere a title/data-tooltip attribute is
+   used, since the native one is small and easily hidden behind a large
+   system cursor. ===== */
+
+#sticky-tooltip {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    max-width: 260px;
+    padding: 10px 14px;
+    background: #fff3c4;
+    border: 1px solid #e0c069;
+    border-radius: 4px 12px 4px 12px; /* slightly uneven corners, like a hand-torn note */
+    box-shadow: 3px 4px 10px rgba(61, 28, 92, 0.28);
+    color: #4a3a12;
+    font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+    font-size: 14px;
+    line-height: 1.4;
+    pointer-events: none; /* never blocks the hover/click it's describing */
+    white-space: pre-line;
+}
+
+/* A small folded-corner triangle, like a real sticky note peeling up. */
+#sticky-tooltip::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 0 11px 11px;
+    border-color: transparent transparent rgba(74, 58, 18, 0.25) transparent;
+}
+
+body {
+    /* A faint dot-grid, like bullet-journal paper - subtle enough to read
+       as texture rather than pattern, ties every page to the same "journal"
+       feel without competing with anything drawn on top of it. */
+    background-color: var(--bg);
+    background-image: radial-gradient(var(--paper-line) 0.7px, transparent 0.7px);
+    background-size: 15px 15px;
+    color: var(--ink);
+    /* Same serif as every heading (main section h2, h1, etc.) - was Segoe
+       UI/sans-serif before, which read as a mismatch against the headings
+       sitting right next to it. Everything without its own more specific
+       font-family override inherits this now. */
+    font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+    margin: 0;
+    padding: 32px 24px;
+}
+
+/* Only the main app page (index.html - the only page with a <main>) gets
+   pinned to exactly one viewport tall with the page itself never scrolling.
+   Scoped to this class rather than plain `body` so log.html/reference.html/
+   etc, which share this stylesheet but have their own, often genuinely
+   longer content, aren't forced into the same "one screen" constraint. */
+body.home-page {
+    height: 100vh;
+    padding: 16px 24px; /* less than the shared body padding - this page needs every pixel of vertical room it can get */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Title top-left, subpage links top-right, sharing one compact row instead
+   of the title's own full-width centered line plus a second line below it -
+   between this and the smaller title/link sizes below, this reclaims most
+   of the vertical space the header used to take up. */
+body.home-page .home-header {
+    flex-shrink: 0;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    column-gap: 20px;
+    row-gap: 2px;
+    margin-bottom: 12px;
+}
+
+body.home-page .home-header h1 {
+    text-align: left;
+    margin: 0;
+    font-size: 22px;
+}
+
+body.home-page .home-header .back-link {
+    margin: 0;
+    text-align: right;
+    white-space: nowrap;
+}
+
+h1 {
+    position: relative;
+    text-align: center;
+    font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+    color: var(--accent-dark);
+    letter-spacing: 1px;
+    margin-bottom: 28px;
+}
+
+/* A strip of washi tape pinning every page's title down, like the cover of
+   a journal - skipped on the compact home-page header (index.html), which
+   sits in a tight flex row with the back-link with no room for it. */
+body:not(.home-page) h1::before {
+    content: '';
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    width: 84px;
+    height: 28px;
+    transform: translateX(-50%);
+    background: repeating-linear-gradient(45deg,
+        var(--tape-gold), var(--tape-gold) 7px,
+        rgba(255, 255, 255, 0.4) 7px, rgba(255, 255, 255, 0.4) 14px);
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.15);
+    opacity: 0.9;
+}
+
+/* ===== Notebook/journal dress-up =====
+   A small set of reusable decorative pieces (a handwritten accent font, a
+   page-turn entrance) rather than one-off styling per page - see
+   individual usages below for where each gets applied. */
+
+/* Reserved for small stamp-like accents (a rating badge, a divider tab) -
+   never body text, it's a display flourish, not something to read pages of. */
+.hand-label {
+    font-family: var(--hand-font);
+}
+
+/* Plays once whenever combo-detail re-renders (a fresh entry, or flipping
+   Previous/Next) - a little settle-into-place flourish standing in for an
+   actual page turn, since navigation there is a real page load and can't
+   cross-fade the old page into the new one. Restarted via a classList
+   remove/reflow/add in JS (see triggerPageTurn). */
+@keyframes page-turn-in {
+    0% {
+        opacity: 0;
+        transform: rotateY(8deg) translateX(10px);
+    }
+    100% {
+        opacity: 1;
+        transform: rotateY(0) translateX(0);
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .page-turn-in {
+        animation: page-turn-in 0.35s ease;
+        transform-origin: left center;
+    }
+}
+
+main {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    /* Gives the single row a definite height (all of main's available
+       space, but able to shrink to 0) - without this, the row would just
+       auto-size to content and max-height:100% on the cards below would
+       have nothing definite to resolve against, making it a no-op. */
+    grid-template-rows: minmax(0, 1fr);
+    /* Without this, grid stretches every column to match the tallest one -
+       so a long Ingredients list would drag Cauldron/Drink open to match it
+       too. Each column instead just takes its own natural height, letting
+       #ingredients-panel's own scrollbar (below) contain the long list. */
+    align-items: start;
+    gap: 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+    /* Fills whatever vertical space is left under the heading/back-link
+       (computed by flexbox, not guessed at) - min-height:0 is what actually
+       lets it shrink to that instead of overflowing past it, which is what
+       was pushing the whole page taller than one screen. */
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+}
+
+/* Room tab bar (Ingredients/Cauldron/Drink) - index.html only, and only
+   ever shown on narrow screens (see the media query below); on a normal
+   desktop-width screen all three stay side by side as always and this
+   never appears. Reuses the same notebook-tab look as log.html/
+   reference.html's own tab bars. */
+.room-tab-bar {
+    display: none;
+}
+
+/* Below 800px, the three columns used to just stack vertically - but they
+   were still sized for a single shared grid row (grid-template-rows:
+   minmax(0, 1fr) above describes ONE row's height, matching the desktop
+   side-by-side layout), so the first section alone claimed that entire
+   row's height and the other two were pushed down past the bottom of the
+   screen. Swiping/tapping between three separate full-width "rooms"
+   instead sidesteps that entirely - each section gets the full available
+   height on its own turn, none of them still needs to divide space with
+   the other two. */
+@media (max-width: 800px) {
+    .room-tab-bar {
+        display: flex;
+    }
+
+    main {
+        display: flex;
+        grid-template-columns: none;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        gap: 0;
+    }
+
+    main section {
+        flex: 0 0 100%;
+        width: 100%;
+        scroll-snap-align: start;
+        scroll-snap-stop: always;
+        max-height: none;
+        height: 100%;
+    }
+}
+
+main section {
+    padding: 24px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    /* Caps every column at the row's full height (see main's
+       grid-template-rows above) so unusually long content (a long
+       Ingredients list, a big potential-pairings list, a manually-resized
+       textarea) scrolls inside that one card instead of growing the whole
+       page past one screen. Under normal/short content nothing ever hits
+       this cap, so no scrollbar shows up unless it's actually needed.
+       min-height:0 overrides grid items' default min-height:auto, which
+       would otherwise refuse to shrink below the content's natural size
+       regardless of max-height, defeating the whole thing. */
+    max-height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    /* Same fix as #cauldron's own scrollbar-gutter, one level up: without
+       this, "🌿 Potential pairings" growing as ingredients are added could
+       push *this* section's own content past its cap and trigger a
+       scrollbar here - which narrows the whole grid column (and therefore
+       #cauldron's width:100% basis) exactly the same way #cauldron's own
+       scrollbar did, just one layer further out. */
+    scrollbar-gutter: stable;
+}
+
+/* A hand-drawn squiggle instead of a ruler-straight line - the bullet-
+   journal doodle-underline signature, reused wherever a section heading
+   needs one (see .notes-page h2 further down). */
+main section h2 {
+    font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+    color: var(--accent-dark);
+    margin-top: 0;
+    padding-bottom: 10px;
+    border-bottom: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10'%3E%3Cpath d='M0 5 Q6 0 12 5 T24 5' stroke='%233d1c5c' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-position: 0 100%;
+    background-size: 24px 10px;
+}
+
+/* ===== Buttons =====
+   One base look for every button, so we're not repeating padding/border/
+   radius on each id. Individual buttons then only override what's different
+   (e.g. Brew/Save get the solid "primary" look). */
+button {
+    font: inherit;
+    cursor: pointer;
+    padding: 8px 16px;
+    border-radius: 999px;
+    border: 1.5px solid var(--accent);
+    background: var(--card-bg);
+    color: var(--accent-dark);
+    transition: background 0.15s ease, transform 0.1s ease;
+}
+
+button:hover {
+    background: var(--accent-soft);
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+/* Primary actions: Brew and Save get a solid, higher-emphasis look */
+#brew-btn,
+#save-btn,
+#save-edits-btn {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+    font-weight: 600;
+}
+
+#brew-btn:hover,
+#save-btn:hover,
+#save-edits-btn:hover {
+    background: var(--accent-dark);
+}
+
+.edit-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    /* Freeze-pane: stays pinned to the top of whatever is scrolling (the
+       ingredients card, or the page itself) once you scroll past it, so
+       Save/Cancel are always in reach however far down you're editing. */
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+}
+
+/* The ingredients card has its own 24px padding, and sticky pins to the
+   edge inside that padding - leaving a strip above the bar where the list
+   scrolling underneath shows through. Pull the bar up over it. */
+main section > .edit-actions {
+    top: -24px;
+}
+
+/* For forms whose Save/Cancel sit at the END of the form (combo-detail's
+   editor) - pinned to the bottom edge instead, the same idea. */
+.edit-actions-bottom {
+    top: auto;
+    bottom: 0;
+    margin-bottom: 0;
+    margin-top: 12px;
+    box-shadow: 0 -3px 8px rgba(0, 0, 0, 0.12);
+}
+
+.edit-actions-label {
+    margin-right: auto;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent-dark);
+}
+
+#toggle-all-btn,
+#refresh-colors-btn {
+    display: inline-block;
+    font-size: 12px;
+    padding: 4px 12px;
+    margin-bottom: 12px;
+}
+
+#toggle-all-btn {
+    margin-right: 8px;
+}
+
+#display-mode-btn,
+#refresh-colors-btn {
+    margin-left: 8px;
+}
+
+/* Cancel keeps the plain outline look, but in a muted red to read as "discard" */
+#cancel-edits-btn,
+#delete-entry-btn {
+    color: #a33;
+    border-color: #a33;
+}
+
+#cancel-edits-btn:hover,
+#delete-entry-btn:hover {
+    background: #f7e6e6;
+}
+
+/* Now sit above the pot (see index.html) rather than after everything else
+   below it, so they need their own bottom spacing to separate from it. */
+#clear-btn,
+#brew-btn {
+    margin-bottom: 12px;
+}
+
+#clear-btn {
+    margin-right: 8px;
+}
+
+#random-brew-controls {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--ink-soft);
+}
+
+#random-brew-controls label {
+    font-weight: 600;
+}
+
+#random-count {
+    width: 44px;
+    padding: 4px 6px;
+    font: inherit;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    text-align: center;
+}
+
+#random-brew-btn {
+    padding: 4px 12px;
+    font-size: 13px;
+}
+
+li {
+    list-style: none;
+    padding: 6px 10px;
+    margin: 4px 0;
+    background: var(--accent-soft);
+    display: inline-block;
+}
+
+/* Right-click menu (sections & ingredients) - one reused element, shown/
+   hidden and repositioned by showContextMenu()/hideContextMenu() in
+   script.js. position:fixed to match clientX/clientY (viewport-relative),
+   so it lands correctly regardless of any scrolling, including inside
+   #ingredients-panel's own internal scroll. */
+#context-menu {
+    position: fixed;
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 170px;
+    padding: 4px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    z-index: 100;
+}
+
+#context-menu button {
+    justify-content: flex-start;
+    text-align: left;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    color: var(--ink);
+    font-size: 13px;
+}
+
+#context-menu button:hover {
+    background: var(--accent-soft);
+}
+
+/* ===== Ingredients panel ===== */
+
+/* Section name pill, e.g. "Coffee" / "Herbal" */
+.ingredient-section h3 {
+    display: inline-block;
+    padding: 4px 14px;
+    margin-bottom: 8px;
+    border: 1.5px solid var(--accent);
+    border-radius: 999px; /* fully round ends regardless of content width */
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-size: 15px;
+}
+
+.ingredient-section h3.section-toggle {
+    cursor: pointer;
+    user-select: none;
+}
+
+.section-arrow {
+    display: inline-block;
+    width: 10px;
+    margin-right: 6px;
+    font-size: 10px;
+}
+
+.section-name-input {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: none;
+    border-bottom: 1px dashed var(--accent-dark);
+    width: 130px;
+    padding: 0 2px;
+}
+
+.section-name-input:focus {
+    outline: none;
+    border-bottom-style: solid;
+}
+
+.ingredient-name-input {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: none;
+    border-bottom: 1px dashed var(--accent);
+    width: 190px;
+    padding: 0;
+}
+
+.ingredient-name-input:focus {
+    outline: none;
+    border-bottom-style: solid;
+}
+
+/* Ingredients as round chips instead of plain list items.
+   True circles don't work well once names get long, so this uses a "pill"
+   shape (rounded ends) rather than a perfect circle - room for custom icons later. */
+.ingredient {
+    position: relative; /* anchors the .selected-badge checkmark to this chip */
+    border-radius: 999px;
+    padding: 8px 16px;
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    cursor: grab;
+    transition: box-shadow 0.15s ease, transform 0.1s ease;
+}
+
+.ingredient:hover {
+    box-shadow: var(--shadow);
+    transform: translateY(-1px);
+}
+
+/* Icon mode: a rounded-square picture with its name underneath, meant to
+   be dropped into the pot like a cooking game. Same shape/size whether or
+   not an image has been added yet - .icon-shape provides the consistent
+   box, .ingredient-icon just happens to fill it when present, so a chip
+   without a picture doesn't fall back to a differently-shaped text pill. */
+.ingredient.icon-mode-chip {
+    width: 84px;
+    height: auto;
+    padding: 4px;
+    background: none;
+    border: none;
+    box-shadow: none;
+    border-radius: 14px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: grab;
+}
+
+.icon-shape {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    border: 1.5px solid var(--border);
+    background: var(--card-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.tried-chip .icon-shape {
+    background: #dff3df;
+}
+
+.untried-chip .icon-shape {
+    background: #fdf6d8;
+}
+
+.ingredient-icon {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    -webkit-user-drag: none;
+    user-select: none;
+}
+
+.icon-label {
+    font-size: 12px;
+    line-height: 1.25;
+    text-align: center;
+    color: var(--ink);
+    max-width: 84px;
+    word-wrap: break-word;
+}
+
+.add-ingredient-form,
+.add-section-form {
+    margin-top: 8px;
+}
+
+.add-ingredient-form input,
+.add-section-form input,
+.add-section-form select {
+    padding: 6px 10px;
+    margin-right: 4px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font: inherit;
+}
+
+.remove-ingredient {
+    cursor: pointer;
+    color: #a33;
+    font-weight: bold;
+    margin-left: 4px;
+}
+
+/* Drag insertion indicators - shown on whatever's currently being dragged
+   over, cleared and reapplied as the drag moves so only one shows at a
+   time. Box-shadow rather than border/outline so they don't shift layout.
+   Ingredients use the same top-edge bar style as sections, rather than a
+   separate side bar - both mean the same thing: "will insert before this". */
+.drag-target-section,
+.drag-target-ingredient {
+    box-shadow: 0 -3px 0 var(--accent);
+}
+
+/* Dropping into a section's own empty space (rather than on a specific
+   ingredient) appends to the end of that section instead - a bottom-edge
+   bar, inset so it reads as "inside this section" rather than "before it". */
+.drag-target-ingredient-end {
+    box-shadow: inset 0 -3px 0 var(--accent);
+}
+
+/* Briefly flashes a just-added section/ingredient so it's easy to spot
+   regardless of where it landed. */
+@keyframes just-added-flash {
+    0% { box-shadow: 0 0 0 4px var(--gold); }
+    100% { box-shadow: 0 0 0 4px transparent; }
+}
+
+.just-added {
+    animation: just-added-flash 1.5s ease;
+}
+
+/* Tried vs untried, shown as a background tint - .selected below wins over
+   both when the chip is also currently in the cauldron. */
+.ingredient.tried-chip {
+    background: #dff3df;
+}
+
+.ingredient.untried-chip {
+    background: #fdf6d8;
+}
+
+.ingredient.selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+/* The little checkmark that overlaps the corner of a chip currently in the cauldron */
+.selected-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    color: white;
+    border-radius: 50%;
+    font-size: 11px;
+    line-height: 1;
+}
+
+/* ===== Cauldron ===== */
+
+#cauldron {
+    position: relative;
+    /* Lets #cauldron .icon-shape below size itself off *this* box's own
+       current width (cqw) instead of a fixed pixel size - without this,
+       shrinking the window (e.g. splitting it with another app) shrinks
+       the pot artwork and its padding percentages just fine, but left the
+       68px chips exactly as big as always, so they ended up visually
+       bigger than the now-smaller pot and spilled past its drawn edges
+       instead of scaling down together with it. */
+    container-type: inline-size;
+    /* The artwork is a square (800x800) canvas - matching that exactly
+       means background-size just fills the box edge-to-edge with no
+       letterboxing, so the padding percentages below (measured directly
+       off the image's actual white "belly" area) land where intended
+       instead of being thrown off by empty margins on the sides. */
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto 12px;
+    background-color: var(--card-bg);
+    cursor: pointer;
+    color: #f0e9f7;
+    /* Pushes ingredient chips into pot-in.png's actual liquid area -
+       eyeballed against the marked-up screenshot showing where the "hitbox"
+       should sit, tighter than the liquid's own wavy/rounded edges so
+       chips never poke past it at the curved corners. Since the element is
+       a perfect square, top/bottom percentages (which CSS bases on width,
+       not height) work out correctly here too. Estimated from a screenshot,
+       not pixel-measured - nudge if it's off. */
+    /* Percentage padding is measured against the PARENT's width, not this
+       box's own - and the pot is capped at max-width 420px, so whenever its
+       column was wider than that (roughly 700-1000px windows) the padding
+       inflated while the pot didn't, shoving chips down onto the rim. This
+       works out the pot's real width off the wrapper (see
+       .cauldron-wrapper's container-type) and derives the padding from that. */
+    --pot-w: min(100cqw, 420px);
+    padding: calc(var(--pot-w) * 0.38) calc(var(--pot-w) * 0.22) calc(var(--pot-w) * 0.30);
+    /* Keeps ingredients from spilling out past the pot's visual bounds if
+       there are enough of them to overflow - scrolls inside the pot
+       instead of escaping it. */
+    overflow-y: auto;
+    overflow-x: hidden;
+    /* Without this, a classic (non-overlay) scrollbar only reserves its
+       own width once content actually overflows - so #cauldron::before
+       (the pot artwork, sized via inset:0 against this same box) visibly
+       narrowed/shrank the moment enough ingredients were added to trigger
+       one. Reserving the gutter permanently means that width never
+       changes, scrollbar or not. */
+    scrollbar-width: none; /* a fixed-px scrollbar gutter broke proportions on a narrow pot; still scrolls */
+}
+
+/* The pot artwork lives on its own ::before layer, with the brew colour on
+   ::after above it (see below) - keeps both independent of the ingredient
+   <li> chips sitting in front of them. */
+#cauldron::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url('Images/pot-out.png');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+    pointer-events: none;
+}
+
+/* The brew colour, masked to the exact shape of the water in pot-in.png
+   (Images/pot-water-mask.png was traced from that artwork). Sits above the
+   pot art but below the ingredient chips (#cauldron li has z-index 1).
+   See applyBrewColor in script.js. */
+#cauldron::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-color: rgb(var(--brew-rgb, 0 0 0));
+    -webkit-mask: url('Images/pot-water-mask.png') center / contain no-repeat;
+    mask: url('Images/pot-water-mask.png') center / contain no-repeat;
+    opacity: 0;
+    transition: opacity 0.35s ease, background-color 0.35s ease;
+    pointer-events: none;
+}
+
+#cauldron.has-brew::after {
+    opacity: var(--brew-opacity, 0.8);
+}
+
+#cauldron.cauldron-open::before,
+#cauldron:hover::before {
+    background-image: url('Images/pot-in.png');
+}
+
+#cauldron li {
+    position: relative; /* anchors .cauldron-remove to the chip's corner */
+    z-index: 1; /* above the brew-colour layer (#cauldron::after) */
+    padding-right: 26px; /* room so the corner badge doesn't overlap the name */
+    border-radius: 999px; /* same pill shape as .ingredient chips in the panel */
+    background: #4a3763;
+    color: #f0e9f7;
+}
+
+/* Icon-mode chips in the cauldron: just the picture, no label/pill
+   background - once it's actually in the pot it should read as the main
+   event, not the same shelf-item look it had in the panel. Flows in rows
+   like a normal grid (same idea as the ingredient panel's own chips) rather
+   than being freely positioned - overrides the plain text-pill rule above,
+   which would otherwise win (it's a more specific selector). */
+#cauldron li.icon-mode-chip {
+    display: inline-block;
+    padding: 0;
+    margin: 3px;
+    background: none;
+    border-radius: 14px;
+}
+
+#cauldron .icon-shape {
+    /* Container query units are relative to #cauldron's own CONTENT box -
+       i.e. *inside* its 36%/19%/18% padding, not its full width. That
+       padding eats ~38% of the width, so cqw here is relative to a box
+       only ~62% as wide as #cauldron itself; 26cqw of that is ~67px at
+       the default 420px-wide cauldron, matching the old fixed size
+       (an earlier 16cqw here mistakenly assumed cqw meant the full,
+       unpadded width, and came out visibly too small even at full size).
+       clamp()'d so it still shrinks smoothly on a narrower window but
+       never gets too small to tap/see. */
+    width: clamp(28px, 24cqw, 60px);
+    height: clamp(28px, 24cqw, 60px);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* Remove badge, styled to match .selected-badge's corner checkmark */
+.cauldron-remove {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    color: white;
+    border-radius: 50%;
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.cauldron-remove:hover {
+    background: #a33;
+}
+
+/* Purely decorative bubble-rise animation, played over the cauldron
+   whenever Brew is clicked (see showCauldronBubbles() in script.js).
+   Absolutely positioned to match #cauldron's own box exactly (same
+   centering/width/aspect-ratio) so bubbles appear to rise inside the pot
+   rather than floating over the whole wrapper. */
+.cauldron-wrapper {
+    position: relative;
+    container-type: inline-size;
+}
+
+.cauldron-bubbles {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.bubble {
+    position: absolute;
+    /* Raised from the pot's base up into the belly/liquid area (which,
+       matching #cauldron's own padding, roughly spans 25%-68% from the
+       bottom of this box) - bubbles rising from down at the feet of the
+       pot didn't read as coming from the liquid at all. */
+    bottom: 30%;
+    background: rgba(255, 255, 255, 0.55); /* fallback/stovetop - see the temp-specific colors below */
+    border-radius: 50%;
+    animation-name: bubble-rise;
+    animation-timing-function: ease-in;
+    animation-fill-mode: forwards;
+}
+
+/* Color matches whichever method was selected when Brew was clicked (see
+   showCauldronBubbles() setting this class in script.js). */
+.cauldron-bubbles-hot .bubble {
+    background: rgba(230, 126, 34, 0.6); /* warm orange */
+}
+
+.cauldron-bubbles-cold .bubble {
+    background: rgba(159, 211, 216, 0.75); /* ice blue - matches drink-cold.svg's liquid color */
+}
+
+.cauldron-bubbles-stovetop .bubble {
+    background: rgba(255, 255, 255, 0.65); /* white */
+}
+
+@keyframes bubble-rise {
+    0% {
+        transform: translateY(0) scale(0.6);
+        opacity: 0;
+    }
+    15% {
+        opacity: 0.9;
+    }
+    100% {
+        transform: translateY(-120px) scale(1);
+        opacity: 0;
+    }
+}
+
+/* ===== Output card - the "page out of a notebook" the Drink card is meant
+   to look like: faint ruled lines behind it. ===== */
+
+/* No washi tape here - #temp-tabs right below already reads as a set of
+   notebook index tabs pinning the top of this card, and stacking the two
+   decorative systems in the same spot fought rather than complemented. */
+.output-card {
+    position: relative;
+    background-image: repeating-linear-gradient(to bottom, transparent, transparent 26px, var(--paper-line) 26px, var(--paper-line) 27px);
+}
+
+/* ===== Hot / Cold / Stovetop output tabs =====
+   Styled like little notebook index tabs poking up above the page, since
+   picking one now means "flip to this method's entry" rather than "commit
+   to this method before brewing" - flat bottom edge so they visually sit
+   flush against the card's own top edge. */
+
+#temp-tabs {
+    display: flex;
+    gap: 4px;
+    margin: -24px -24px 16px;
+    padding: 0 16px;
+}
+
+.temp-btn {
+    padding: 6px 12px;
+    font-size: 13px;
+    border-radius: 8px 8px 0 0;
+    border-bottom: none;
+}
+
+/* Highlights whichever of Hot/Cold/Stovetop is currently selected */
+.temp-btn.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #3d2a05;
+    font-weight: 600;
+}
+
+/* Tactile choice overlaid top-right of the pot (see .cauldron-wrapper's own
+   position:relative), picked before brewing - small circles, just the
+   emoji, so they're reachable without scrolling down while adding
+   ingredients. Stays in sync with the notebook tabs (see selectTemp() in
+   script.js) via the same .active highlight. */
+#cauldron-temp-select {
+    position: absolute;
+    top: 4%;
+    right: 6%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 2; /* above the cauldron artwork/ingredient icons */
+}
+
+.cauldron-temp-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 15px;
+    line-height: 1;
+    background: var(--card-bg);
+    box-shadow: var(--shadow);
+}
+
+.cauldron-temp-btn.active {
+    background: var(--gold);
+    border-color: var(--gold);
+}
+
+/* Underlined, heading-style field instead of a boxed input - reads like a
+   title written at the top of a notebook page. */
+.drink-name-input {
+    display: block;
+    width: 100%;
+    margin-bottom: 4px;
+    border: none;
+    border-bottom: 2px solid var(--border);
+    background: transparent;
+    font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+    font-size: 20px;
+    color: var(--accent-dark);
+    padding: 4px 2px;
+}
+
+.drink-name-input:focus {
+    outline: none;
+    border-bottom-color: var(--accent);
+}
+
+.output-media-row {
+    display: flex;
+    align-items: stretch;
+    gap: 14px;
+    margin: 16px 0;
+}
+
+/* A polaroid, not a plain framed box - thick white border, extra-deep on
+   the bottom for the "caption strip". */
+.output-picture {
+    position: relative;
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #fffdf8;
+    border: 7px solid #fffdf8;
+    border-bottom-width: 22px;
+    border-radius: 2px;
+    box-shadow: 0 4px 10px rgba(61, 28, 92, 0.22);
+}
+
+.output-picture img {
+    width: 110px;
+    height: 110px;
+}
+
+/* Updates live as the rating slider moves - see updateRatingIndicator().
+   Styled like a rubber ink stamp (dashed circle, handwritten figure)
+   rather than a flat pill. */
+.drink-rating-badge {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent);
+    color: white;
+    font-family: var(--hand-font);
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    border-radius: 50%;
+    border: 2px dashed rgba(255, 255, 255, 0.6);
+    box-shadow: var(--shadow);
+}
+
+.drink-star-btn,
+.drink-image-upload-btn,
+.drink-image-remove-btn {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 13px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.drink-star-btn {
+    top: 6px;
+    right: 6px;
+    background: var(--card-bg);
+    border: 1.5px solid var(--accent);
+    color: var(--accent);
+}
+
+/* Manually toggled now (see updateStarButton) rather than derived from the
+   rating - filled gold once on. */
+.drink-star-btn.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #3d2a05;
+}
+
+.drink-image-upload-btn {
+    bottom: 6px;
+    right: 6px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--border);
+}
+
+.drink-image-upload-btn:hover {
+    background: white;
+}
+
+.drink-image-remove-btn {
+    bottom: 6px;
+    right: 38px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--border);
+}
+
+.drink-image-remove-btn:hover {
+    background: white;
+}
+
+/* ===== Output card ===== */
+
+#potential-pairings h3 {
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: var(--ink-soft);
+}
+
+.pairing-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 16px;
+}
+
+/* Background/border/text color set per-chip via the --chip-color/
+   --chip-text-color custom properties (see categoryColorHex +
+   categoryPillTextColor in script.js) - one color per ingredient's
+   category. Falls back to the plain plum look if JS never sets them. */
+.pairing-chip {
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--chip-color, var(--accent-soft));
+    border: 1.5px solid var(--chip-color, var(--accent));
+    color: var(--chip-text-color, var(--accent-dark));
+    font-size: 13px;
+    cursor: pointer;
+    transition: filter 0.15s ease;
+}
+
+.pairing-chip:hover {
+    filter: brightness(0.85);
+}
+
+.pairing-remove {
+    margin-left: 3px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.pairing-remove:hover {
+    color: #ffb3b3;
+}
+
+.pairing-add-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pairing-add-form input {
+    padding: 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font: inherit;
+    font-size: 13px;
+    width: 160px;
+}
+
+.output-field {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 14px;
+}
+
+.output-field label {
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+    font-size: 14px;
+}
+
+.output-field input,
+.output-field textarea {
+    padding: 8px 10px;
+    font-size: 14px;
+    font-family: inherit;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--ink);
+}
+
+.output-field input:focus,
+.output-field textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.output-field textarea {
+    /* Grows with content instead of scrolling a fixed-height box - Chrome-
+       only (this app's target browser), no JS auto-resize needed. */
+    field-sizing: content;
+    min-height: 80px;
+    max-height: 340px;
+    overflow-y: auto; /* only kicks in past max-height, for a truly long entry */
+    resize: vertical;
+}
+
+/* The real <input> (see .rating-slider-native below) is invisible and
+   just supplies the value/interaction - everything visible here (track,
+   dots, thumb) is a plain div, positioned in script.js's
+   layoutRatingSlider() using one shared formula. Same formula for the
+   thumb and every dot means they're guaranteed to coincide for the same
+   value - no more relying on a *native* thumb's own undocumented sizing.
+   Vertical now - sits beside the drink picture (see .output-media-row)
+   instead of as its own horizontal row underneath everything, with the
+   rating shown live on the picture's own corner badge instead of text
+   underneath the slider. align-self:stretch (the flex row's default) makes
+   it match the picture's height, which is what layoutRatingSlider()'s
+   pixel math is actually measuring against. */
+.rating-slider-wrap {
+    position: relative;
+    width: 22px;
+    flex-shrink: 0;
+}
+
+.rating-slider-native {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    opacity: 0;
+    cursor: pointer;
+    z-index: 2;
+    /* Doesn't affect the (invisible) native rendering visually, but keeps
+       the drag gesture's up/down direction sane on browsers that still
+       look at it, matching the visual track below (max at the top). */
+    writing-mode: vertical-lr;
+    direction: rtl;
+}
+
+.rating-track {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 4px;
+    margin-left: -2px;
+    background: var(--border);
+    border-radius: 2px;
+    z-index: 0;
+}
+
+.rating-ticks-overlay {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: 100%;
+    width: 0;
+    z-index: 0;
+}
+
+.rating-ticks-overlay span {
+    position: absolute;
+    left: 0;
+    width: 4px;
+    height: 4px;
+    margin-top: -2px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0.45;
+}
+
+.rating-thumb {
+    position: absolute;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    margin-top: -9px;
+    margin-left: -9px;
+    border-radius: 50%;
+    background: var(--accent);
+    z-index: 1;
+    pointer-events: none;
+}
+
+.rating-scale-emoji {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.rating-scale-emoji-top {
+    top: -20px;
+}
+
+.rating-scale-emoji-bottom {
+    bottom: -18px;
+    font-size: 10px;
+    color: var(--ink-soft);
+}
+
+/* ===== Brew log page (log.html) ===== */
+
+.back-link {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.back-link a {
+    color: var(--accent-dark);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.sort-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    max-width: 1100px;
+    margin: 0 auto 16px;
+    font-size: 14px;
+    color: var(--ink-soft);
+}
+
+.sort-toggle-btn {
+    padding: 6px 14px;
+    font-size: 13px;
+}
+
+.sort-toggle-btn.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+    font-weight: 600;
+}
+
+/* ===== Combo detail nav (combo-detail.html - journal-style Previous/Next,
+   see renderComboNav in combo-detail.js) ===== */
+
+#combo-nav {
+    text-align: center; /* centers .combo-nav-divider, an inline-block sibling of the flex row below */
+}
+
+/* The colored index tab showing what section you're on (category color in
+   Category order, or a neutral tab with just the starting letter in
+   Alphabetical order) - background/border/text color set inline per-entry
+   (see dividerFor + readableTextColor in combo-detail.js) when it's a real
+   category; otherwise falls back to the plain plum look below. */
+.combo-nav-divider {
+    display: inline-block;
+    margin: 0 0 8px;
+    padding: 4px 18px;
+    border: 1.5px solid var(--accent-dark);
+    border-radius: 8px 8px 0 0;
+    background: var(--accent-dark);
+    color: white;
+    font-size: 15px;
+    box-shadow: 0 -1px 4px rgba(61, 28, 92, 0.15);
+}
+
+.combo-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.combo-nav-btn {
+    padding: 8px 16px;
+    font-size: 14px;
+}
+
+.combo-nav-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+/* A little folded-corner triangle on the leading edge - Previous folds up
+   from its right corner (as if turning back a page), Next from its left
+   (turning one forward), reinforcing which way each button flips. */
+.combo-nav-btn--prev,
+.combo-nav-btn--next {
+    position: relative;
+}
+
+.combo-nav-btn--prev::after,
+.combo-nav-btn--next::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    opacity: 0.6;
+}
+
+.combo-nav-btn--prev::after {
+    right: 2px;
+    border-width: 0 9px 9px 0;
+    border-color: transparent var(--bg) transparent transparent;
+}
+
+.combo-nav-btn--next::after {
+    left: 2px;
+    border-width: 9px 9px 0 0;
+    border-color: var(--bg) transparent transparent transparent;
+}
+
+.combo-nav-btn--prev:disabled::after,
+.combo-nav-btn--next:disabled::after {
+    display: none;
+}
+
+.combo-nav-order {
+    display: flex;
+    gap: 6px;
+}
+
+.combo-nav-position {
+    max-width: 800px;
+    margin: 6px auto 0;
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-soft);
+}
+
+/* ===== Matrix area (log.html - category overview / detail / full,
+   see renderMatrixArea in log.js) ===== */
+
+#matrix-area {
+    max-width: 1100px;
+    margin: 0 auto 24px;
+}
+
+#matrix-area h2 {
+    font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+    color: var(--accent-dark);
+    margin: 12px 0;
+    padding-bottom: 8px;
+    font-size: 18px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10'%3E%3Cpath d='M0 5 Q6 0 12 5 T24 5' stroke='%233d1c5c' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-position: 0 100%;
+    background-size: 24px 10px;
+}
+
+#matrix-wrapper {
+    /* Wide tables scroll inside their own box instead of stretching the page */
+    overflow-x: auto;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+}
+
+.brew-matrix {
+    border-collapse: collapse;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.brew-matrix th,
+.brew-matrix td {
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    text-align: center;
+}
+
+.brew-matrix th {
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+}
+
+/* Hover highlight (makeMatrixHoverReadout in log.js). Cells carry inline
+   background colours, so the row/column tint is an inset shadow laid over
+   them rather than a background. */
+.brew-matrix th.matrix-hl-head {
+    background: var(--accent-dark);
+    color: #fff;
+}
+
+.brew-matrix td.matrix-hl-line {
+    box-shadow: inset 0 0 0 100px rgba(255, 255, 255, 0.28);
+}
+
+.brew-matrix td.matrix-hl-cell {
+    outline: 2px solid var(--accent-dark);
+    outline-offset: -2px;
+}
+
+.matrix-hover-readout {
+    min-height: 1.4em;
+    margin: 6px 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent-dark);
+}
+
+/* Below the diagonal - a mirror of a cell shown elsewhere in the grid (see
+   blankMatrixCell in log.js), so it's left visually blank rather than
+   repeating the same pairing twice. Border removed too, so it actually
+   reads as empty space instead of just an empty-looking box. */
+.matrix-cell-skip {
+    border-color: transparent;
+    background: transparent;
+}
+
+/* Category x category overview - background/text color/shadow all set
+   inline per-cell (see percentTriedRgb + readableTextStyle in log.js): blue
+   (0% tried) through orange (100%), with the text flipping between dark ink
+   and shadowed white depending on which reads better against that exact
+   shade rather than assuming one text color works across the whole range. */
+.category-cell {
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.category-cell:hover {
+    outline: 2px solid var(--accent-dark);
+    outline-offset: -2px;
+}
+
+.category-cell-empty {
+    color: var(--ink-soft);
+}
+
+/* Detail matrix + full matrix - background/text color/shadow set inline
+   per-cell (ratingRgb + readableTextStyle in log.js), red (0) through
+   green (10). */
+.pair-cell {
+    cursor: pointer;
+}
+
+.pair-cell-tried {
+    font-weight: 600;
+}
+
+.pair-cell-tried:hover {
+    outline: 2px solid var(--accent-dark);
+    outline-offset: -2px;
+}
+
+.pair-cell-untried {
+    background: var(--bg);
+    color: var(--ink-soft);
+}
+
+.pair-cell-untried:hover {
+    background: var(--accent-soft);
+}
+
+#show-full-matrix-btn {
+    margin-top: 4px;
+}
+
+.column-filter {
+    max-width: 1100px;
+    margin: 0 auto 12px;
+    font-size: 13px;
+}
+
+.column-filter summary {
+    cursor: pointer;
+    color: var(--accent-dark);
+    font-weight: 600;
+}
+
+.column-filter-order {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.column-filter-list {
+    margin-top: 10px;
+    padding: 12px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+/* Alphabetical mode - one flat, wrapping grid of checkboxes. */
+.column-filter-list-flat {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 4px 12px;
+}
+
+/* Category mode - a stack of groups, each with its own heading checkbox
+   (selects/deselects everything in that category at once - see
+   buildColumnFilterGroup in log.js) and its own wrapping grid underneath. */
+.column-filter-list-grouped {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.column-filter-group {
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+}
+
+.column-filter-group:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.column-filter-group-heading {
+    font-weight: 600;
+    color: var(--accent-dark);
+    margin-bottom: 4px;
+}
+
+.column-filter-group-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 4px 12px;
+    padding-left: 22px;
+}
+
+.column-filter-list label,
+.column-filter-group-heading {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+#multi-ingredient-list,
+#rating-list {
+    max-width: 1100px;
+    margin: 24px auto 0;
+}
+
+#multi-ingredient-list h2 {
+    font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+    color: var(--accent-dark);
+    margin: 0 0 10px;
+    padding-bottom: 8px;
+    font-size: 18px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10'%3E%3Cpath d='M0 5 Q6 0 12 5 T24 5' stroke='%233d1c5c' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-position: 0 100%;
+    background-size: 24px 10px;
+}
+
+.combo-viz-toggle {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+/* ===== Combo cards (log.html - default view for 3+ ingredient combos,
+   see renderComboCards in log.js) ===== */
+
+.combo-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+}
+
+.combo-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-left-width: 5px;
+    border-left-style: solid;
+    border-radius: 10px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+}
+
+.combo-card:hover {
+    outline: 2px solid var(--accent-dark);
+    outline-offset: -2px;
+}
+
+.combo-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.combo-card-head h3 {
+    font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+    font-size: 15px;
+    margin: 0;
+    color: var(--accent-dark);
+    line-height: 1.3;
+}
+
+.combo-card-rating {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+}
+
+.combo-card-rating-idea {
+    background: #b0b0b0;
+    color: var(--ink);
+}
+
+.combo-card-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+/* Background/text color set inline per-chip (ingredientColorHex +
+   readableTextStyle in log.js) - one color per ingredient's category. */
+.ingredient-chip {
+    font-size: 12px;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-weight: 500;
+}
+
+/* Each combo's shape - fill color set inline (ratingRgb in log.js), no
+   stroke - used by the Pairing outcomes graph (log.html), see
+   drawComboShapes. */
+.combo-shape {
+    fill-opacity: 0.28;
+    cursor: pointer;
+}
+
+.combo-shape:hover {
+    fill-opacity: 0.45;
+}
+
+/* Scaled around its own center (not the SVG origin) so shrinking/growing a
+   node via the zoom controls (makeSvgZoomable in log.js) never shifts it
+   off its actual data/layout position - only how big it's drawn changes,
+   never where. */
+.graph-node {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(var(--marker-scale, 1));
+}
+
+.graph-node circle {
+    stroke: var(--card-bg);
+    stroke-width: 2.5;
+}
+
+/* Icon mode's decorative inner border sits right on the clipped picture's
+   edge, separating it from the outer ring behind it - no fill, or it'd
+   cover the icon underneath with a solid square. */
+.graph-node-icon-border {
+    fill: none;
+    stroke: var(--card-bg);
+    stroke-width: 2.5;
+}
+
+/* Icon mode's outer ring - fill/stroke set inline per-node in
+   buildGraphNodeSvg: fill always stays the ingredient's category color;
+   stroke turns rating-colored once it's been brewed on its own and rated,
+   otherwise stays this dashed grey (same "not brewed" language as the
+   pairing edges) - just the shared stroke weight for either case. */
+.graph-node-icon-ring {
+    stroke-width: 3;
+}
+
+/* Draggable (see wireNodeDragging in log.js) - grab/grabbing affordance on
+   the outer position wrapper, not .graph-node itself, since that's what
+   the pointer listeners are actually attached to. */
+.graph-node-anchor {
+    cursor: grab;
+}
+
+.graph-node-anchor.graph-node-dragging {
+    cursor: grabbing;
+}
+
+.graph-node text {
+    font-size: 11px;
+    font-weight: 600;
+    fill: var(--ink);
+    paint-order: stroke;
+    stroke: var(--card-bg);
+    stroke-width: 3px;
+    stroke-linejoin: round;
+}
+
+.category-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 16px;
+    margin-top: 12px;
+    font-size: 12.5px;
+    color: var(--ink-soft);
+}
+
+.category-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.category-legend-swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+/* Same look as .brew-matrix (border-collapse, header styling) but a plain
+   row-per-combo list rather than a grid - each row is clickable, same as a
+   tried matrix cell. */
+#rating-list {
+    overflow-x: auto;
+}
+
+.rating-table-search-input {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    margin-bottom: 12px;
+    padding: 6px 10px;
+    border: none;
+    border-bottom: 2px solid var(--border);
+    background: transparent;
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+}
+
+.rating-table-search-input:focus {
+    outline: none;
+    border-bottom-color: var(--accent);
+}
+
+.rating-table-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.rating-table-filter-group {
+    display: flex;
+    gap: 4px;
+}
+
+.rating-table-filter-select {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font: inherit;
+    font-size: 13px;
+    background: var(--card-bg);
+    color: var(--ink);
+}
+
+/* ===== Graphs tab filter (log.js - buildGraphsFilterUI) ===== */
+
+.graphs-filter {
+    max-width: 640px;
+    margin: 0 auto 16px;
+}
+
+.graphs-filter-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.graphs-filter-ingredients {
+    position: relative;
+}
+
+.graphs-filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.graphs-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 4px 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-size: 13px;
+}
+
+.graphs-filter-chip button {
+    border: none;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    padding: 2px 6px;
+    font-size: 12px;
+    line-height: 1;
+}
+
+.graphs-filter-search-wrap {
+    position: relative;
+}
+
+.graphs-filter-search-wrap .rating-table-search-input {
+    max-width: none;
+    margin-bottom: 0;
+}
+
+/* Floats over whatever's below rather than pushing it down, so opening/
+   closing the suggestion list doesn't jitter the rest of the page. */
+.graphs-filter-suggestions {
+    position: absolute;
+    z-index: 10;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 4px;
+    max-height: 220px;
+    overflow-y: auto;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+}
+
+.graphs-filter-suggestion {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 0;
+    background: none;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.graphs-filter-suggestion:hover {
+    background: var(--accent-soft);
+}
+
+.rating-table {
+    border-collapse: collapse;
+    font-size: 13px;
+    width: 100%;
+}
+
+.rating-table th,
+.rating-table td {
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.rating-table th {
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+}
+
+.rating-table tr:not(:first-child) {
+    cursor: pointer;
+}
+
+.rating-table tr:not(:first-child):hover {
+    background: var(--accent-soft);
+}
+
+.rating-table-sortable {
+    cursor: pointer;
+    user-select: none;
+}
+
+.rating-table-sortable:hover {
+    background: var(--accent-dark);
+    color: white;
+}
+
+.rating-table-sort-arrow {
+    font-size: 10px;
+}
+
+/* ===== Graphs tab (log.html - preference scatter / potential-pairings
+   network, see renderGraphsArea in log.js) ===== */
+
+#graphs-area {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.graphs-empty {
+    padding: 48px 20px;
+    text-align: center;
+    background: var(--card-bg);
+    border: 1.5px dashed var(--border);
+    border-radius: 14px;
+    color: var(--ink-soft);
+    font-size: 15px;
+}
+
+#graphs-svg-wrapper {
+    position: relative; /* anchors .graph-zoom-controls */
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px;
+    box-shadow: var(--shadow);
+    overflow-x: auto;
+}
+
+.graphs-svg {
+    width: 100%;
+    height: auto;
+    max-width: 720px;
+    display: block;
+    margin: 0 auto;
+    overflow: visible;
+}
+
+/* Scroll-to-shrink + explicit +/-/reset controls (makeSvgZoomable in
+   log.js) resize the markers themselves via --marker-scale (see
+   .graph-node below) - the words/icons in a busy graph can end up close
+   enough to overlap, this is the way to shrink them back apart. */
+.graph-zoom-controls {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.graph-zoom-btn {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 6px;
+    font-size: 15px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Top-left, mirroring .graph-zoom-controls' top-right placement, so the two
+   control groups never overlap. */
+.graph-fullscreen-btn {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 6px;
+    font-size: 15px;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Fullscreen mode (toggled via the Fullscreen API in makeSvgZoomable) -
+   .graphs-svg's own max-width:720px would otherwise leave most of the
+   screen empty, so both get overridden here to actually use the space. */
+#graphs-svg-wrapper:fullscreen {
+    width: 100vw;
+    height: 100vh;
+    max-width: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0;
+}
+
+#graphs-svg-wrapper:fullscreen .graphs-svg {
+    width: auto;
+    height: auto;
+    max-width: 95vw;
+    max-height: 90vh;
+}
+
+.graph-gridline {
+    stroke: var(--border);
+    stroke-width: 1;
+}
+
+.graph-axis-line {
+    fill: none;
+    stroke: var(--ink-soft);
+    stroke-width: 1.5;
+}
+
+.graph-axis-label {
+    font-size: 11px;
+    fill: var(--ink-soft);
+}
+
+.graph-axis-title {
+    font-size: 12px;
+    fill: var(--ink-soft);
+    font-weight: 600;
+}
+
+/* Green (0) to red (10) set inline per-line (ratingRgb in log.js), grey and
+   dashed for a pairing that's only ever been suggested, never brewed. */
+.pairing-edge {
+    stroke-width: 3;
+    cursor: pointer;
+}
+
+.pairing-edge:hover {
+    stroke-width: 5;
+}
+
+/* Hovering a node fades everything *not* directly connected to it (see
+   wireGraphHoverHighlight in log.js) - shared by both network graphs.
+   .graph-node-anchor is the outer position wrapper .graph-dimmed actually
+   gets toggled on; included here so its opacity fades too, not just the
+   inner .graph-node's own scale transitions. */
+.graph-node-anchor,
+.graph-node,
+.combo-shape,
+.pairing-edge {
+    transition: opacity 0.15s ease, transform 0.1s ease;
+}
+
+.graph-dimmed {
+    opacity: 0.15;
+}
+
+/* ===== Tab bar - reused by reference.html (Notepad/Hard to get/Avoid with
+   flask, see selectReferenceTab) and log.html (Combo summary/Rating
+   table/Graphs, see selectLogTab in log.js) ===== */
+
+.tab-bar {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    align-items: flex-end; /* keeps tabs flush-bottom even if one wraps to its own line */
+    gap: 6px;
+    margin-bottom: 24px;
+}
+
+/* A tab bar nested inside a top-level tab's own panel (log.html - Combo
+   summary/Graphs, Rating table/Book) - smaller and tighter than the
+   top-level one so the hierarchy still reads clearly at a glance. */
+.sub-tab-bar {
+    margin-top: -8px;
+    margin-bottom: 20px;
+}
+
+.sub-tab-bar .tab-btn {
+    font-size: 13px;
+    padding: 6px 12px 5px;
+}
+
+/* Shaped like a notebook/binder index tab (flat bottom, rounded top)
+   instead of the default pill button - reused by both log.html and
+   reference.html's tab bars. */
+.tab-btn {
+    border-radius: 8px 8px 0 0;
+    padding: 8px 16px 7px;
+}
+
+.tab-btn.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: #3d2a05;
+    font-weight: 600;
+}
+
+/* The "＋" that makes a new Notepad tab (reference.html) - same binder-tab
+   shape as the real ones, but dashed and slimmer so it reads as "add
+   another" rather than as one more tab to open. */
+.tab-add-btn {
+    border-style: dashed;
+    padding-left: 12px;
+    padding-right: 12px;
+    font-weight: 600;
+}
+
+.tab-add-btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+/* Rename/Delete for a tab you made yourself - sits above that tab's list. */
+.custom-tab-controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.notes-page {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+/* ===== Book tab (log.html - see renderBookArea in log.js) ===== */
+
+/* Matches .notes-page's own max-width/centering below - without this, the
+   search box (a direct child, not wrapped in .notes-page like the table of
+   contents/sections are) sat flush against the left edge of the full page
+   width while everything below it was centered to a much narrower column,
+   which is what made it look so oddly out of place. */
+#book-area {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.book-toc {
+    margin-bottom: 8px;
+    padding: 16px 20px;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+}
+
+.book-toc h2 {
+    margin-top: 0;
+}
+
+.book-toc ul {
+    columns: 2;
+    column-gap: 24px;
+    margin: 0;
+    padding-left: 20px;
+}
+
+.book-toc li {
+    display: list-item;
+    list-style: disc;
+    background: none;
+    padding: 0;
+    margin: 0 0 6px;
+    break-inside: avoid;
+}
+
+.book-toc a {
+    color: var(--accent-dark);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.book-toc a:hover {
+    text-decoration: underline;
+}
+
+.book-section {
+    margin-bottom: 8px;
+}
+
+.book-entry {
+    cursor: pointer;
+}
+
+.book-entry:hover {
+    outline: 2px solid var(--accent-dark);
+    outline-offset: -2px;
+}
+
+.note-callout {
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    background: var(--accent-soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--ink-soft);
+    font-size: 14px;
+}
+
+.notes-page h2 {
+    font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+    color: var(--accent-dark);
+    margin-top: 36px;
+    padding-bottom: 8px;
+    border-bottom: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='10'%3E%3Cpath d='M0 5 Q6 0 12 5 T24 5' stroke='%233d1c5c' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-position: 0 100%;
+    background-size: 24px 10px;
+}
+
+/* Shaped like an index tab (flat bottom, rounded top) rather than a plain
+   pill, matching .combo-nav-divider - background/border/text color set
+   inline per-section by category (see notes.js). */
+/* h3.note-section-title, not just .note-section-title - needs to at least
+   tie .ingredient-section h3's specificity (this h3 sits inside a div with
+   that class, in notes.js) so this rule's tab-shaped border-radius/etc.
+   actually wins instead of silently losing to that generic pill fallback. */
+h3.note-section-title {
+    display: inline-block;
+    padding: 5px 16px;
+    margin: 24px 0 0;
+    border: 1.5px solid var(--accent);
+    border-radius: 8px 8px 0 0;
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+    font-family: var(--hand-font);
+    font-size: 16px;
+    box-shadow: 0 -1px 3px rgba(61, 28, 92, 0.12);
+}
+
+/* Ruled lines + a margin rule (see .paper-ruled) - not applied as the
+   shared .paper-ruled class since the padding needs to be tuned
+   specifically for this card's own layout (the ✏️/x icons float top-right
+   regardless). */
+.note-item {
+    position: relative;
+    padding: 14px 18px 14px 46px;
+    margin-bottom: 14px;
+    background-color: var(--card-bg);
+    background-image:
+        linear-gradient(to right, transparent 33px, var(--margin-rule) 33px, var(--margin-rule) 35px, transparent 35px),
+        repeating-linear-gradient(to bottom, transparent, transparent 24px, var(--paper-line) 24px, var(--paper-line) 25px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+}
+
+/* A real strip of tape on every card's corner (not just the h1/temp-tabs'
+   subtler nod to the idea) - alternating side/color by position so a whole
+   list doesn't look copy-pasted. */
+.note-item::before {
+    content: '';
+    position: absolute;
+    top: -11px;
+    left: 22px;
+    width: 58px;
+    height: 24px;
+    background: repeating-linear-gradient(45deg,
+        var(--tape-gold), var(--tape-gold) 6px,
+        rgba(255, 255, 255, 0.4) 6px, rgba(255, 255, 255, 0.4) 12px);
+    box-shadow: 0 2px 3px rgba(0, 0, 0, 0.15);
+    opacity: 0.9;
+    pointer-events: none;
+}
+
+.note-item:nth-child(even)::before {
+    left: auto;
+    right: 22px;
+    background: repeating-linear-gradient(45deg,
+        var(--tape-rose), var(--tape-rose) 6px,
+        rgba(255, 255, 255, 0.4) 6px, rgba(255, 255, 255, 0.4) 12px);
+}
+
+.note-item:nth-child(3n)::before {
+    background: repeating-linear-gradient(45deg,
+        var(--tape-plum), var(--tape-plum) 6px,
+        rgba(255, 255, 255, 0.35) 6px, rgba(255, 255, 255, 0.35) 12px);
+}
+
+.note-item h4 {
+    margin: 0 0 6px;
+    color: var(--accent-dark);
+}
+
+.note-desc,
+.note-pairs {
+    margin: 0 0 8px;
+    font-size: 14px;
+    line-height: 1.5;
+    /* Matches the textarea it was typed into - without this, a <p>'s
+       default white-space collapses every line break down to a single
+       space, so a multi-paragraph description you could clearly see
+       while editing came back as one run-on line once saved. Still wraps
+       normally (unlike "pre"), just stops collapsing the breaks you
+       actually typed. */
+    white-space: pre-line;
+}
+
+.note-notes {
+    margin: 0;
+    padding-left: 22px;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* A little pencil mark instead of a plain disc bullet - the bullet-journal
+   "note" glyph rather than a generic list. */
+.note-notes li {
+    position: relative;
+    display: list-item;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    background: none;
+}
+
+.note-notes li::before {
+    content: '✎';
+    position: absolute;
+    left: -22px;
+    color: var(--accent);
+}
+
+/* ===== Editable reference lists (notes.js / reference-list.js) ===== */
+
+.reference-controls {
+    margin-bottom: 12px;
+}
+
+.reference-remove {
+    float: right;
+    font-size: 16px;
+}
+
+.reference-edit-field {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 10px;
+}
+
+.reference-edit-field label {
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-bottom: 2px;
+}
+
+.reference-edit-field input,
+.reference-edit-field textarea {
+    padding: 6px 8px;
+    font-size: 13px;
+    font-family: inherit;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--ink);
+}
+
+.reference-edit-field textarea {
+    field-sizing: content;
+    min-height: 60px;
+    max-height: 320px;
+    overflow-y: auto;
+    resize: vertical;
+}
+
+.reference-add-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    background: var(--card-bg);
+    border: 1.5px dashed var(--border);
+    border-radius: 10px;
+}
+
+.reference-add-form input,
+.reference-add-form textarea {
+    padding: 6px 8px;
+    font-size: 13px;
+    font-family: inherit;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+
+/* ===== Data export/import (reference.html's Data tab) ===== */
+
+#export-data-btn {
+    margin: 4px 0 16px;
+}
+
+.data-import-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.data-import-row input[type="file"] {
+    font-size: 13px;
+    max-width: 220px;
+}
+
+/* ===== Toast (save confirmation) ===== */
+
+#toast {
+    position: fixed;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: var(--accent-dark);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 1000;
+}
+
+#toast.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* ===== GitHub connect overlay (cloud-sync-version only - see
+   github-storage.js) ===== */
+
+#github-config-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+    padding: 20px;
+}
+
+.github-config-card {
+    max-width: 380px;
+    width: 100%;
+    text-align: center;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 32px 28px;
+}
+
+.github-config-card h1 {
+    margin: 0 0 12px;
+    font-family: 'Palatino Linotype', 'Book Antiqua', Palatino, serif;
+    font-size: 24px;
+    color: var(--accent);
+}
+
+.github-config-card p {
+    margin: 0 0 20px;
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.github-config-card label {
+    display: block;
+    text-align: left;
+    font-size: 13px;
+    color: var(--ink-soft, #6b6155);
+    margin-bottom: 12px;
+}
+
+.github-config-card label input {
+    display: block;
+    width: 100%;
+    margin-top: 4px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
+}
+
+#gh-connect-btn {
+    width: 100%;
+    padding: 10px 24px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+#gh-connect-btn:hover {
+    filter: brightness(1.1);
+}
+
+.github-config-note {
+    margin-top: 14px !important;
+    font-size: 13px !important;
+    color: var(--ink-soft, #6b6155);
+    min-height: 1.2em;
+}
+
+/* Small "Saving... / Saved / Save failed" indicator, bottom-right,
+   fading in/out on its own (see showSaveStatus in github-storage.js). */
+#gh-save-status {
+    position: fixed;
+    bottom: 16px;
+    right: 16px;
+    z-index: 1500;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    color: var(--ink-soft, #6b6155);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+#gh-save-status.visible {
+    opacity: 1;
+}
+
+#gh-save-status.gh-save-status-error {
+    color: #b3261e;
+    border-color: #b3261e;
+}
+
+/* Sticks around until Reload is clicked (see showConflictBanner) - a
+   fading toast wouldn't be enough here, this needs an explicit action. */
+#gh-conflict-banner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: #b3261e;
+    color: white;
+    font-size: 14px;
+    text-align: center;
+}
+
+#gh-conflict-banner button {
+    padding: 4px 12px;
+    border-radius: 6px;
+    border: none;
+    background: white;
+    color: #b3261e;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.column-filter-hint {
+    margin: 6px 0;
+    font-size: 13px;
+    color: var(--ink-soft, #6b6155);
+}
+
+.column-filter-unpaired {
+    display: block;
+    margin: 8px 0;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+/* The list rules above set display on these, which beats the hidden attribute the search box uses. */
+.column-filter [hidden] {
+    display: none !important;
+}
+
+.graphs-filter-mode {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+/* A selected ingredient in "+ connections" mode - glows so it's clear which
+   node you asked about versus the ones it's merely connected to. */
+.graph-node-focus {
+    filter: drop-shadow(0 0 5px var(--accent));
+}
+
+/* ===== Settings page (settings.html) ===== */
+
+.settings-section {
+    max-width: 640px;
+    margin: 0 auto 20px;
+}
+
+.settings-mode-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.settings-status {
+    font-size: 13px;
+    color: var(--ink-soft, #6b6155);
+}
+
+.settings-status-error {
+    color: #b3261e;
+}
+
+/* ===== Reordering the Notepad page's tabs (reference.html) ===== */
+
+.tab-bar .tab-btn[draggable="true"] {
+    cursor: grab;
+}
+
+.tab-dragging {
+    opacity: 0.4;
+}
+
+.tab-drop-before {
+    box-shadow: inset 4px 0 0 var(--accent);
+}
+
+.tab-drop-after {
+    box-shadow: inset -4px 0 0 var(--accent);
+}
+
+.tab-move-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: -8px 0 14px;
+    font-size: 13px;
+    color: var(--ink-soft, #6b6155);
+}
+
+.tab-move-row button {
+    padding: 4px 12px;
+    font-size: 13px;
+}
+
+.tab-move-row button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+/* ===== Blocked pairings ===== */
+
+.pair-cell-blocked {
+    background: repeating-linear-gradient(45deg, #ece6ef, #ece6ef 5px, #ddd3e2 5px, #ddd3e2 10px);
+    color: #8a2b3b;
+    cursor: default;
+}
+
+.category-cell-blocked {
+    background: repeating-linear-gradient(45deg, #ece6ef, #ece6ef 5px, #ddd3e2 5px, #ddd3e2 10px);
+    color: #8a2b3b;
+}
+
+.blocked-warning {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #fdecee;
+    border: 1.5px dashed #c0485a;
+    color: #7a1f2e;
+    font-size: 14px;
+}
+
+.blocked-warning-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.blocked-warning-row + .blocked-warning-row {
+    margin-top: 6px;
+}
+
+.block-pair-btn {
+    display: block;
+    margin: 0 0 14px;
+    font-size: 13px;
+}
+
+/* ===== Guest (view-only) mode ===== */
+
+#guest-banner {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 1400;
+    max-width: calc(100% - 32px);
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: #3d1c5c;
+    color: #fff6e0;
+    font-size: 13px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    text-align: center;
+}
+
+#guest-banner a {
+    color: #ffd166;
+    font-weight: 700;
+}
+
+.github-config-or {
+    margin: 16px 0 10px !important;
+    font-size: 13px !important;
+    color: var(--ink-soft, #6b6155);
+}
+
+#gh-guest-btn {
+    width: 100%;
+}
+
+.settings-share-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.settings-share-row input {
+    flex: 1 1 260px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13px;
+    background: var(--card-bg);
+}
+
+/* =====================================================================
+   THEME: the candy-maker's travel trunk
+   ---------------------------------------------------------------------
+   A Willy-Wonka-ish steamer trunk: plum velvet (Wonka's coat), golden-
+   ticket brass, chocolate leather straps with cream stitching, candy
+   pink and mint accents, on vanilla-cream paper. Everything below
+   layers on top of the original styles - delete this block to undo it.
+   Fonts: Fredoka (rounded, from Google Fonts - linked in each page's
+   <head>) for all the "chrome" (header, buttons, tabs, headings);
+   content text stays in the original book serif.
+   ===================================================================== */
+
+:root {
+    --bg: #f8efe1;            /* vanilla cream paper */
+    --card-bg: #fffaf2;
+    --ink: #2f2433;
+    --ink-soft: #6e5f6a;
+    --border: #e6d3b8;
+    --accent: #6a2c91;        /* Wonka's plum coat */
+    --accent-dark: #3f1a5a;
+    --accent-soft: #f1e4fa;
+    --gold: #f0b93a;          /* golden ticket */
+    --gold-dark: #a8741a;
+    --gold-soft: #fff1c9;
+    --candy: #e2457a;         /* candy pink */
+    --candy-soft: #fde4ee;
+    --mint: #5cc5a4;
+    --leather: #6b3b28;       /* trunk leather */
+    --leather-dark: #45251a;
+    --stitch: rgba(255, 226, 170, 0.75);
+    --ui-font: 'Fredoka', 'Trebuchet MS', 'Segoe UI', sans-serif;
+    --shadow: 0 3px 10px rgba(63, 26, 90, 0.12);
+    --tape-gold: rgba(240, 185, 58, 0.75);
+}
+
+/* Candy-dot paper: pink and mint sprinkles, very faint. */
+body {
+    background-color: var(--bg);
+    background-image:
+        radial-gradient(rgba(226, 69, 122, 0.11) 1.4px, transparent 1.6px),
+        radial-gradient(rgba(92, 197, 164, 0.12) 1.4px, transparent 1.6px);
+    background-size: 26px 26px, 26px 26px;
+    background-position: 0 0, 13px 13px;
+}
+
+/* ---------- The trunk strap: site header on every page ---------- */
+
+.site-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    margin: -32px -24px 28px;
+    padding: 12px 26px;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(0, 0, 0, 0.08)),
+        linear-gradient(180deg, #7b4630 0%, var(--leather) 55%, var(--leather-dark) 100%);
+    border-bottom: 3px solid var(--gold-dark);
+    box-shadow: 0 3px 0 #2e160d, 0 8px 18px rgba(46, 22, 13, 0.25);
+}
+
+/* cream stitching just inside the strap's edge */
+.site-header::before {
+    content: '';
+    position: absolute;
+    inset: 5px 8px;
+    border: 2px dashed var(--stitch);
+    border-radius: 10px;
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+body.home-page .site-header {
+    margin: -16px -24px 12px;
+    flex-shrink: 0;
+}
+
+.brand {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+}
+
+/* a brass medallion holding the rooibos teabag */
+.brand-badge {
+    width: 50px;
+    height: 50px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 34% 28%, #fff6d6 0%, #ffd56b 32%, var(--gold) 60%, var(--gold-dark) 100%);
+    box-shadow: 0 0 0 3px #2e160d, inset 0 -3px 0 rgba(0, 0, 0, 0.18), 0 4px 0 #24110a;
+    transform: rotate(-8deg);
+    transition: transform 0.25s cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+
+.brand-badge img {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.25));
+}
+
+.brand:hover .brand-badge {
+    transform: rotate(8deg) scale(1.06);
+}
+
+.brand-name {
+    font-family: var(--ui-font);
+    font-weight: 700;
+    font-size: 27px;
+    line-height: 1;
+    color: #fff3d6;
+    letter-spacing: 0.4px;
+    text-shadow: 0 2px 0 var(--gold-dark), 0 4px 0 #2e160d;
+    white-space: nowrap;
+}
+
+.brand-amp {
+    font-weight: 500;
+    font-size: 0.68em;
+    color: var(--gold);
+    text-shadow: 0 2px 0 #2e160d;
+    margin: 0 1px;
+}
+
+.site-nav {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* each page is a little brass-edged luggage tag, with its punched hole */
+.nav-tag {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 15px 6px 22px;
+    border-radius: 6px 14px 14px 6px;
+    font-family: var(--ui-font);
+    font-weight: 600;
+    font-size: 15px;
+    color: #fff3d6;
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid rgba(255, 226, 170, 0.4);
+    transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.nav-tag::before {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    width: 7px;
+    height: 7px;
+    margin-top: -3.5px;
+    border-radius: 50%;
+    background: var(--leather-dark);
+    box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.6), 0 0 0 1.5px rgba(255, 226, 170, 0.5);
+}
+
+.nav-tag:hover {
+    background: rgba(255, 255, 255, 0.17);
+    transform: translateY(-1px);
+}
+
+.nav-tag:focus-visible,
+.brand:focus-visible {
+    outline: 3px solid #ffd56b;
+    outline-offset: 2px;
+}
+
+/* the page you're on: a polished golden-ticket tag, pressed in and glowing */
+.nav-tag.is-active {
+    color: var(--leather-dark);
+    background: linear-gradient(180deg, #ffe596 0%, var(--gold) 100%);
+    border-color: var(--gold-dark);
+    box-shadow:
+        inset 0 2px 5px rgba(110, 60, 8, 0.45),
+        0 0 0 3px rgba(255, 213, 107, 0.35),
+        0 0 16px rgba(255, 206, 102, 0.65);
+}
+
+@media (max-width: 760px) {
+    .site-header {
+        padding: 9px 14px;
+        gap: 8px;
+    }
+    .brand-badge { width: 40px; height: 40px; }
+    .brand-badge img { width: 30px; height: 30px; }
+    .brand-name { font-size: 20px; }
+    .nav-tag { font-size: 13px; padding: 6px 10px 5px 18px; }
+    .nav-tag::before { left: 6px; width: 6px; height: 6px; margin-top: -3px; }
+}
+
+@media (max-width: 520px) {
+    .site-header { justify-content: center; }
+    .brand { width: 100%; justify-content: center; }
+    .site-nav { width: 100%; justify-content: center; gap: 5px; }
+    .nav-tag { padding: 5px 8px 4px 16px; font-size: 12.5px; gap: 4px; }
+    .nav-tag::before { left: 5px; }
+}
+
+/* ---------- Page titles ---------- */
+
+h1 {
+    font-family: var(--ui-font);
+    font-weight: 700;
+    color: var(--accent-dark);
+    letter-spacing: 0.5px;
+    text-shadow: 0 2px 0 var(--gold-soft);
+}
+
+/* the strip of tape over each title becomes a candy-striped ribbon */
+body:not(.home-page) h1::before {
+    background: repeating-linear-gradient(45deg,
+        rgba(226, 69, 122, 0.75), rgba(226, 69, 122, 0.75) 7px,
+        rgba(255, 255, 255, 0.85) 7px, rgba(255, 255, 255, 0.85) 14px);
+    border-radius: 3px;
+}
+
+main section h2,
+.notes-page h2,
+.settings-section h2 {
+    font-family: var(--ui-font);
+    font-weight: 600;
+}
+
+/* ---------- Buttons: chunky candy that presses down ---------- */
+
+button {
+    font-family: var(--ui-font);
+    font-weight: 500;
+    border: 2px solid var(--accent);
+    background: var(--card-bg);
+    color: var(--accent-dark);
+    box-shadow: 0 3px 0 var(--accent-dark);
+    transition: background 0.15s ease, transform 0.08s ease, box-shadow 0.08s ease;
+}
+
+button:hover {
+    background: var(--accent-soft);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 0 var(--accent-dark);
+}
+
+button:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--accent-dark);
+}
+
+button:disabled,
+button:disabled:hover {
+    transform: none;
+    box-shadow: 0 3px 0 var(--accent-dark);
+}
+
+button:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+}
+
+/* Brew / Save: golden tickets */
+#brew-btn,
+#save-btn,
+#save-edits-btn,
+#gh-connect-btn {
+    background: linear-gradient(180deg, #ffe596 0%, var(--gold) 100%);
+    color: #4a2a08;
+    border-color: var(--gold-dark);
+    box-shadow: 0 3px 0 var(--gold-dark);
+    font-weight: 700;
+}
+
+#brew-btn:hover,
+#save-btn:hover,
+#save-edits-btn:hover,
+#gh-connect-btn:hover {
+    background: linear-gradient(180deg, #fff0bd 0%, #ffcb52 100%);
+    box-shadow: 0 4px 0 var(--gold-dark);
+}
+
+#brew-btn:active,
+#save-btn:active,
+#save-edits-btn:active,
+#gh-connect-btn:active {
+    box-shadow: 0 1px 0 var(--gold-dark);
+}
+
+.sort-toggle-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent-dark);
+    box-shadow: 0 3px 0 var(--accent-dark), inset 0 2px 3px rgba(0, 0, 0, 0.2);
+}
+
+/* small round / icon buttons keep their own flat look */
+.cauldron-temp-btn,
+.drink-star-btn,
+.drink-image-upload-btn,
+.drink-image-remove-btn,
+.graph-zoom-btn,
+.graph-fullscreen-btn,
+.graphs-filter-chip button,
+.graphs-filter-suggestion,
+#context-menu button {
+    box-shadow: none;
+}
+
+.cauldron-temp-btn:hover,
+.drink-star-btn:hover,
+.drink-image-upload-btn:hover,
+.drink-image-remove-btn:hover,
+.graph-zoom-btn:hover,
+.graph-fullscreen-btn:hover,
+.graphs-filter-chip button:hover,
+.graphs-filter-suggestion:hover,
+#context-menu button:hover,
+.cauldron-temp-btn:active,
+.drink-star-btn:active,
+.graph-zoom-btn:active,
+#context-menu button:active {
+    box-shadow: none;
+    transform: none;
+}
+
+/* ---------- Tabs: brass-edged binder tabs ---------- */
+
+.tab-btn,
+.temp-btn {
+    font-family: var(--ui-font);
+    font-weight: 500;
+    box-shadow: none;
+    border-width: 2px;
+    border-bottom-width: 0;
+}
+
+.tab-btn:hover,
+.temp-btn:hover,
+.tab-btn:active,
+.temp-btn:active {
+    box-shadow: none;
+    transform: none;
+}
+
+.tab-btn.active,
+.temp-btn.active {
+    background: linear-gradient(180deg, #ffe596 0%, var(--gold) 100%);
+    border-color: var(--gold-dark);
+    color: #4a2a08;
+    font-weight: 600;
+    box-shadow: 0 -3px 10px rgba(240, 185, 58, 0.35);
+}
+
+/* ---------- Cards: stitched like the panels of a trunk ---------- */
+
+main section {
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    outline: 2px dashed rgba(106, 44, 145, 0.17);
+    outline-offset: -9px;
+}
+
+.settings-section {
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: 18px;
+    padding: 18px 26px 22px;
+    box-shadow: var(--shadow);
+    outline: 2px dashed rgba(106, 44, 145, 0.15);
+    outline-offset: -9px;
+}
+
+#matrix-wrapper,
+#graphs-svg-wrapper {
+    border-width: 2px;
+    border-radius: 18px;
+}
+
+/* ---------- Mode switches (makeModeSwitch in ui.js) ---------- */
+
+.mode-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 2px solid var(--border);
+    background: var(--card-bg);
+    box-shadow: none;
+    font-family: var(--ui-font);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    vertical-align: middle;
+    cursor: pointer;
+}
+
+.mode-switch:hover {
+    background: var(--gold-soft);
+    border-color: var(--gold);
+    transform: none;
+    box-shadow: none;
+}
+
+.mode-switch:active {
+    transform: none;
+    box-shadow: none;
+}
+
+.mode-switch-track {
+    position: relative;
+    flex-shrink: 0;
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    border: 2px solid var(--accent);
+    box-shadow: inset 0 2px 3px rgba(63, 26, 90, 0.18);
+    transition: background 0.2s ease;
+}
+
+.mode-switch-knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 28%, #fff6d6 0%, #ffd56b 40%, var(--gold) 70%, var(--gold-dark) 100%);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    transition: left 0.18s cubic-bezier(0.3, 1.4, 0.6, 1);
+}
+
+.mode-switch[aria-checked="true"] .mode-switch-track {
+    background: var(--accent);
+}
+
+.mode-switch[aria-checked="true"] .mode-switch-knob {
+    left: 20px;
+}
+
+.mode-switch-label.is-on {
+    color: var(--accent-dark);
+    font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mode-switch-knob,
+    .brand-badge { transition: none; }
+}
+
+/* the ingredients toolbar */
+#alpha-toggle-btn,
+#display-mode-btn {
+    margin: 0 6px 10px 0;
+    font-size: 12px;
+    padding: 3px 10px;
+}
+
+.graphs-filter-mode {
+    justify-content: center;
+}
+
+/* ---------- Colour keys (makeColorKey in ui.js) ---------- */
+
+.color-key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 16px;
+    max-width: 1100px;
+    margin: 12px auto 16px;
+    padding: 8px 14px;
+    font-family: var(--ui-font);
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    background: var(--card-bg);
+    border: 2px dashed var(--border);
+    border-radius: 14px;
+}
+
+.color-key-title {
+    font-weight: 600;
+    color: var(--accent-dark);
+}
+
+.color-key-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.color-key-bar {
+    width: 92px;
+    height: 12px;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
+}
+
+.color-key-end {
+    font-size: 11px;
+}
+
+.color-key-swatch {
+    display: inline-grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 3px;
+    border-radius: 5px;
+    font-size: 11px;
+    color: var(--ink);
+}
+
+.color-key-line {
+    width: 28px;
+    border-top: 3px solid;
+}
+
+.color-key-line.is-dashed {
+    border-top-style: dashed;
+}
+
+#ingredients-panel .color-key {
+    justify-content: flex-start;
+    margin: 0 0 14px;
+    padding: 6px 10px;
+    gap: 4px 12px;
+}
+
+/* ---------- Small touches ---------- */
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+textarea:focus,
+select:focus {
+    outline: 3px solid rgba(240, 185, 58, 0.55);
+    outline-offset: 1px;
+}
+
+#gh-save-status,
+#guest-banner {
+    font-family: var(--ui-font);
+}
+
+.github-config-card h1 {
+    font-family: var(--ui-font);
+}
+
+/* ---------- polish ---------- */
+
+.settings-section h2 {
+    margin-top: 6px;
+}
+
+.settings-note {
+    font-size: 14px;
+    margin: 0 0 8px;
+}
+
+.tab-move-row {
+    justify-content: center;
+}
+
+/* lighter candy for the many small toggle pills (filters, order-by) */
+.sort-toggle-btn {
+    box-shadow: 0 2px 0 var(--accent-dark);
+}
+
+.sort-toggle-btn:hover {
+    box-shadow: 0 3px 0 var(--accent-dark);
+}
+
+.sort-toggle-btn:active {
+    box-shadow: 0 0 0 var(--accent-dark);
+}
+
+.mode-switch,
+.combo-nav-btn {
+    white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+    .mode-switch { gap: 6px; padding: 4px 9px; font-size: 12px; }
+    .combo-nav-btn { padding: 6px 12px; }
+}
+
+/* Page-level pinned bars sit just under the sticky header (--sticky-top is
+   kept up to date by ui.js); bars inside the ingredients card keep pinning
+   to that card's own top instead (the more specific rule further up). */
+.edit-actions {
+    top: var(--sticky-top, 0px);
+}
+
+main section > .edit-actions {
+    top: -24px;
+}
+
+/* ===== "Try again" flag (a brew whose score probably undersells it) ===== */
+
+.drink-tryagain-btn {
+    position: absolute;
+    top: 6px;
+    right: 38px;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 12px;
+    line-height: 1;
+    background: var(--card-bg);
+    border: 1.5px solid var(--accent);
+    box-shadow: none;
+    opacity: 0.75;
+    filter: grayscale(0.6);
+}
+
+.drink-tryagain-btn:hover,
+.drink-tryagain-btn:active {
+    box-shadow: none;
+    transform: none;
+    opacity: 1;
+}
+
+.drink-tryagain-btn.active {
+    background: var(--candy-soft, #fde4ee);
+    border-color: var(--candy, #e2457a);
+    opacity: 1;
+    filter: none;
+}
+
+.try-again-tag {
+    display: inline-block;
+    padding: 1px 9px;
+    border-radius: 999px;
+    background: var(--candy-soft, #fde4ee);
+    border: 1.5px solid var(--candy, #e2457a);
+    color: #9c2350;
+    font-family: var(--ui-font, inherit);
+    font-size: 12px;
+    font-weight: 600;
+    vertical-align: middle;
+}
+
+.try-again-label {
+    margin-left: 16px;
+}
+
+/* ===== Locked matrix headers: the top row and first column stay put ===== */
+
+/* The wrapper scrolls in both directions inside a window-sized box - that is
+   what lets the header row/column pin (sticky needs a scroll box to pin to).
+   Padding moved onto the table so nothing scrolls past the pinned edges. */
+#matrix-wrapper {
+    overflow: auto;
+    padding: 0;
+    max-height: calc(100vh - var(--sticky-top, 0px) - 90px);
+    min-height: 120px;
+    overscroll-behavior: contain;
+}
+
+/* border-collapse breaks sticky cells (their borders scroll away), so the
+   grid lines are drawn per cell instead. */
+.brew-matrix {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+.brew-matrix th,
+.brew-matrix td {
+    border: 0;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+
+.brew-matrix tr:first-child > * { border-top: 1px solid var(--border); }
+.brew-matrix tr > *:first-child { border-left: 1px solid var(--border); }
+
+.brew-matrix tr:first-child > th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+}
+
+.brew-matrix tr > th:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+}
+
+.brew-matrix tr:first-child > th:first-child {
+    z-index: 4; /* the corner stays above both */
+}
+
+/* ===== Quick ⭐ / 🔁 toggles (makeFlagToggles in ui.js) ===== */
+
+.flag-toggles {
+    display: inline-flex;
+    gap: 5px;
+    vertical-align: middle;
+}
+
+.flag-btn {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 16px;
+    line-height: 1;
+    background: var(--card-bg);
+    border: 1.5px solid var(--border);
+    color: var(--ink-soft);
+    box-shadow: none;
+    opacity: 0.6;
+    filter: grayscale(1);
+    transition: transform 0.12s ease, opacity 0.12s ease, background 0.12s ease;
+}
+
+.flag-btn:hover {
+    opacity: 1;
+    filter: none;
+    transform: scale(1.12);
+    box-shadow: none;
+    background: var(--accent-soft);
+}
+
+.flag-btn:active {
+    transform: scale(0.94);
+    box-shadow: none;
+}
+
+.flag-btn.is-on {
+    opacity: 1;
+    filter: none;
+}
+
+.flag-btn.flag-star.is-on {
+    background: var(--gold-soft);
+    border-color: var(--gold);
+    color: #b07a10;
+}
+
+.flag-btn.flag-again.is-on {
+    background: var(--candy-soft, #fde4ee);
+    border-color: var(--candy, #e2457a);
+}
+
+.book-entry h3 .flag-toggles {
+    float: right;
+    margin: -2px 0 6px 10px;
+}
+
+.rating-table-flags {
+    white-space: nowrap;
+    text-align: center;
+}
+
+.rating-table-flags-head {
+    text-align: center;
+    cursor: default;
+}
+
+/* ===== Editable note boxes (editableCallouts in ui.js) ===== */
+
+.note-callout.is-editable {
+    position: relative;
+    padding-right: 46px;
+}
+
+.callout-edit-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 13px;
+    line-height: 1;
+    background: var(--card-bg);
+    box-shadow: none;
+    opacity: 0.5;
+}
+
+.note-callout:hover .callout-edit-btn,
+.callout-edit-btn:focus-visible {
+    opacity: 1;
+}
+
+.callout-edit-btn:hover,
+.callout-edit-btn:active {
+    box-shadow: none;
+    transform: none;
+}
+
+.callout-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border: 2px solid var(--accent);
+    border-radius: 10px;
+    background: var(--card-bg);
+    color: var(--ink);
+    font: inherit;
+    line-height: 1.45;
+    resize: vertical;
+}
+
+.callout-hint {
+    display: block;
+    margin: 4px 0 8px;
+    font-size: 12px;
+    opacity: 0.85;
+}
+
+.callout-actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.callout-actions button {
+    padding: 4px 14px;
+    font-size: 13px;
+}
+
+.callout-save {
+    background: linear-gradient(180deg, #ffe596 0%, var(--gold) 100%);
+    border-color: var(--gold-dark);
+    box-shadow: 0 3px 0 var(--gold-dark);
+    color: #4a2a08;
+    font-weight: 600;
+}
+
+.callout-msg {
+    margin-left: 10px;
+    font-size: 13px;
+}
+
+/* Notepad entries can be long now that each old tab is one entry. */
+.reference-panel .reference-edit-field textarea { max-height: 60vh; }
+.tab-move-row[hidden] { display: none; }
+
+/* ===== Friend mode: switch between their own log and the owner's brews ===== */
+#guest-banner button {
+    margin: 0 3px;
+    padding: 5px 12px;
+    border: 1px solid #ffd166;
+    border-radius: 999px;
+    background: transparent;
+    box-shadow: none;
+    color: #fff6e0;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+#guest-banner button.is-active {
+    background: #ffd166;
+    color: #3d1c5c;
+}
+
+/* Room to scroll the last buttons clear of the switch. */
+body:has(#guest-banner) { padding-bottom: 80px; }
+
+#share-section .settings-share-row { margin: 6px 0 16px; }

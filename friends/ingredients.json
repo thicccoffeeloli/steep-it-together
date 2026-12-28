@@ -1,0 +1,181 @@
+{
+ "ingredients": [
+  {
+   "section": "Rooibos Related",
+   "items": [
+    "Rooibos Teabag",
+    "Rooibos + Honeybush Blend",
+    "Green Rooibos Teabag",
+    "Rooibos + Buchu Blend",
+    "Rooibos + Cancer Bush Blend"
+   ]
+  },
+  {
+   "section": "Teabags",
+   "items": [
+    "Hibiscus Teabag",
+    "Peppermint Teabag",
+    "Chamomile",
+    "Masala Chai",
+    "Moringa Teabag"
+   ]
+  },
+  {
+   "section": "Chinese Tea",
+   "items": [
+    "普洱",
+    "云南红茶",
+    "菊花",
+    "茉莉花"
+   ]
+  },
+  {
+   "section": "Coffee",
+   "items": [
+    "Medium Roast Coffee",
+    "Dark Roast Coffee",
+    "Hazelnut Coffee"
+   ]
+  },
+  {
+   "section": "Spices",
+   "items": [
+    "Cinnamon Stick",
+    "Cloves",
+    "Cardamom Pods",
+    "Turmeric",
+    "Star Anise",
+    "Black Peppercorn",
+    "Vanilla Pod"
+   ]
+  },
+  {
+   "section": "Citrus & Fruits",
+   "items": [
+    "Citrus Zest",
+    "Citrus Slice",
+    "Naartjie Peel",
+    "Orange Slice",
+    "Lemon Slice",
+    "Cucumber",
+    "Apple Slices",
+    "Dried Coconut Flakes",
+    "Dried Lychee"
+   ]
+  },
+  {
+   "section": "Herbal & Botanicals",
+   "items": [
+    "Dried Rose petals",
+    "Dried Rose Buds",
+    "Dried Rosehip",
+    "红枣",
+    "桂圆",
+    "枸杞",
+    "Fresh Mint Leaves",
+    "Ginger",
+    "Lemongrass"
+   ]
+  },
+  {
+   "section": "Grains",
+   "items": [
+    "Rice",
+    "Barley tea",
+    "Roasted Corn Tea",
+    "Soba Tea"
+   ]
+  },
+  {
+   "section": "Alcohol",
+   "items": [
+    "Red Wine",
+    "Apple Cider",
+    "Whiskey",
+    "Rum"
+   ]
+  },
+  {
+   "section": "Special",
+   "items": [
+    "Ronnefeldt Green Angel",
+    "Ronnefeldt Rooibos Cream Orange",
+    "CBD Blend"
+   ]
+  },
+  {
+   "section": "Uncategorized",
+   "items": [
+    "Placeholder"
+   ]
+  }
+ ],
+ "ingredientColors": {
+  "Dark Roast Coffee": "#2f1d0a",
+  "枸杞": "#ff3c00",
+  "红枣": "#af1222",
+  "桂圆": "#d9b180",
+  "Lemongrass": "#a7e366",
+  "Cardamom Pods": "#99c032",
+  "Star Anise": "#732925",
+  "Cloves": "#671c23",
+  "Black Peppercorn": "#000000",
+  "Cinnamon Stick": "#843d27",
+  "Turmeric": "#ee910d",
+  "Citrus Zest": "#f9aa00",
+  "Naartjie Peel": "#fd9d00",
+  "Lemon Slice": "#fbf650",
+  "Citrus Slice": "#f4bf08",
+  "Dried Lychee": "#9c3146",
+  "Dried Coconut Flakes": "#a48c71",
+  "Hibiscus Teabag": "#b3577b",
+  "Rooibos Teabag": "#d77c65",
+  "Rooibos + Honeybush Blend": "#d87e65",
+  "Peppermint Teabag": "#929e91",
+  "Masala Chai": "#cd9262",
+  "Chamomile": "#eee492",
+  "普洱": "#4d2a15",
+  "云南红茶": "#824120",
+  "菊花": "#fffb90",
+  "茉莉花": "#fbf54c",
+  "CBD Blend": "#3c9b1b",
+  "Barley tea": "#e1bd69",
+  "Roasted Corn Tea": "#b7c31d",
+  "Soba Tea": "#da9055",
+  "Apple Cider": "#f09b38",
+  "Whiskey": "#c96719",
+  "Rum": "#9e672b",
+  "Medium Roast Coffee": "#5a3815",
+  "Ginger": "#e7c440",
+  "Red Wine": "#7c1e42",
+  "Ronnefeldt Green Angel": "#bed328",
+  "Ronnefeldt Rooibos Cream Orange": "#eb8a2b",
+  "Orange Slice": "#fcc708",
+  "Hazelnut Coffee": "#825527",
+  "Fresh Mint Leaves": "#35bc55",
+  "Rice": "#ffffff",
+  "Dried Rose Buds": "#ba9aa5",
+  "Green Rooibos Teabag": "#d3b27b",
+  "Dried Rose petals": "#cdaaa9",
+  "Dried Rosehip": "#ee443c",
+  "Rooibos + Buchu Blend": "#d67b66",
+  "Moringa Teabag": "#8e9689",
+  "Vanilla Pod": "#73604e",
+  "Apple Slices": "#fc2401",
+  "Rooibos + Cancer Bush Blend": "#da7d66",
+  "Cucumber": "#56c73c"
+ },
+ "categoryColors": {
+  "Herbal & Botanicals": "#309144",
+  "Uncategorized": "#707070",
+  "Chinese Tea": "#ff0000",
+  "Teabags": "#94afff",
+  "Rooibos Related": "#ee752f",
+  "Coffee": "#4c340b",
+  "Spices": "#966117",
+  "Citrus & Fruits": "#fbff24",
+  "Grains": "#e9c649",
+  "Alcohol": "#712864",
+  "Special": "#ff8ff0"
+ }
+}

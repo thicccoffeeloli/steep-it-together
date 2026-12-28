@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steep It Together</title>
+    <link rel="icon" type="image/png" href="Images/teabag-rooibos.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=20261228b">
+</head>
+
+<body class="home-page">
+    <header class="site-header">
+        <a class="brand" href="index.html" title="Steep It Together - home">
+            <span class="brand-badge"><img src="Images/teabag-rooibos.png" alt=""></span>
+            <span class="brand-name">Steep <span class="brand-amp">it</span> Together</span>
+        </a>
+        <nav class="site-nav" aria-label="Pages">
+            <a class="nav-tag is-active" aria-current="page" href="index.html"><span class="nav-emoji" aria-hidden="true">🫖</span><span class="nav-label">Brew</span></a>
+            <a class="nav-tag" href="log.html"><span class="nav-emoji" aria-hidden="true">📖</span><span class="nav-label">Log</span></a>
+            <a class="nav-tag" href="reference.html#notes"><span class="nav-emoji" aria-hidden="true">📝</span><span class="nav-label">Notepad</span></a>
+            <a class="nav-tag" href="settings.html"><span class="nav-emoji" aria-hidden="true">⚙️</span><span class="nav-label">Settings</span></a>
+        </nav>
+    </header>
+    <!-- Only ever visible on narrow screens (see the media query in
+         styles.css) - on a normal desktop-width window all three sections
+         below already sit side by side and this never shows. Swipe main
+         itself directly, or tap a room to jump straight to it - see the
+         wiring at the bottom of this file. -->
+    <div class="tab-bar room-tab-bar">
+        <button id="room-tab-ingredients" class="tab-btn" data-room="ingredients-panel">🌿 Ingredients</button>
+        <button id="room-tab-cauldron" class="tab-btn" data-room="cauldron-room">🍯 Cauldron</button>
+        <button id="room-tab-drink" class="tab-btn" data-room="drink-room">🍵 Drink</button>
+    </div>
+
+    <main>
+
+        <section id="ingredients-panel">
+            <h2>Ingredients</h2>
+        </section>
+
+        <section id="cauldron-room">
+            <h2>Cauldron</h2>
+            <button id="clear-btn">Clear</button>
+            <button id="brew-btn">Brew</button>
+            <!-- Empties the cauldron, drops in a random pick of ingredients,
+                 and brews immediately - see randomBrewBtn in script.js. -->
+            <div id="random-brew-controls">
+                <label for="random-count">🎲 Random brew:</label>
+                <input type="number" id="random-count" min="1" max="8" value="2">
+                <!-- Only offer combinations that have never been logged
+                     before (as a set of ingredients, any method) - see
+                     randomBrewBtn in script.js. -->
+                <label for="random-untried-only" class="random-untried-label">
+                    <input type="checkbox" id="random-untried-only">🆕 New only
+                </label>
+                <button id="random-brew-btn">Go</button>
+            </div>
+            <div class="cauldron-wrapper">
+                <div id="cauldron"></div>
+                <!-- Purely decorative - filled with rising bubble spans by
+                     script.js whenever Brew is clicked. -->
+                <div id="cauldron-bubbles" class="cauldron-bubbles" aria-hidden="true"></div>
+                <!-- Tactile pre-brew choice, overlaid top-right of the pot
+                     so it's reachable without scrolling away while adding
+                     ingredients. Picking one selects the same method as the
+                     notebook tabs in the Drink card (they stay in sync, see
+                     selectTemp() in script.js). -->
+                <div id="cauldron-temp-select">
+                    <button id="cauldron-hot-btn" class="cauldron-temp-btn" data-temp="hot" title="Hot Steep">🔥</button>
+                    <button id="cauldron-cold-btn" class="cauldron-temp-btn" data-temp="cold" title="Cold Brew">❄️</button>
+                    <button id="cauldron-stove-btn" class="cauldron-temp-btn" data-temp="stovetop"
+                        title="Stovetop">🍳</button>
+                </div>
+            </div>
+            <div id="potential-pairings"></div>
+        </section>
+
+        <section id="drink-room" class="output-card">
+            <!-- Notebook-style tabs for the three brew methods - each keeps
+                 its own name/description/notes/rating/star. Picking one
+                 selects which saved entry (if any) is shown/edited below;
+                 Save writes to whichever is currently selected. Brewing
+                 itself doesn't care which is picked - it just matches
+                 whatever's in the cauldron across all three. -->
+            <div id="temp-tabs">
+                <button id="hot-tab" class="temp-btn" data-temp="hot">🔥 Hot</button>
+                <button id="cold-tab" class="temp-btn" data-temp="cold">❄️ Cold</button>
+                <button id="stovetop-tab" class="temp-btn" data-temp="stovetop">🍳 Stove</button>
+            </div>
+
+            <input type="text" id="drink-name" placeholder="Drink name (made up for you - type to rename)" class="drink-name-input">
+
+            <div class="output-media-row">
+                <div class="output-picture">
+                    <img id="drink-image" src="drink-hot.svg" alt="">
+                    <!-- Updates live as the slider moves (see
+                         updateRatingIndicator in script.js). -->
+                    <div class="drink-rating-badge" id="drink-rating-badge">N/A</div>
+                    <!-- Manual on/off toggle - no longer derived from the
+                         rating automatically (see updateStarButton). -->
+                    <button id="drink-star-btn" class="drink-star-btn" title="Toggle favorite">☆</button>
+                    <!-- "Try again" - e.g. the ratio was off, so the score might
+                         be unfairly low. Same manual on/off idea as the star. -->
+                    <button id="drink-tryagain-btn" class="drink-tryagain-btn" title="Mark to try again (e.g. the ratio was off)">🔁</button>
+                    <!-- Custom picture per exact cauldron contents + method
+                         (see drinkImageFilename in script.js) - falls back
+                         to the placeholder illustration until one's
+                         uploaded. -->
+                    <button id="drink-image-upload-btn" class="drink-image-upload-btn"
+                        title="Upload a picture for this drink">📷</button>
+                    <!-- Only shown once a custom picture actually exists for
+                         the current cauldron contents + method (see
+                         updateDrinkImage in script.js). -->
+                    <button id="drink-image-remove-btn" class="drink-image-remove-btn" style="display:none"
+                        title="Remove this drink's picture">🗑️</button>
+                </div>
+
+                <!-- Same real-invisible-input-plus-decorative-divs setup as
+                     before (see layoutRatingSlider in script.js) - just
+                     laid out vertically now, alongside the picture instead
+                     of as its own horizontal row underneath everything.
+                     Range starts at 0 rather than 1 - 0 *is* the explicit
+                     "N/A / not rated yet" state (for a potential-pairing
+                     idea you haven't actually brewed), not just an implicit
+                     default. -->
+                <div class="rating-slider-wrap">
+                    <input type="range" id="drink-rating" min="0" max="10" step="1" value="0"
+                        class="rating-slider-native">
+                    <span class="rating-scale-emoji rating-scale-emoji-top">😊</span>
+                    <div class="rating-track" aria-hidden="true"></div>
+                    <div class="rating-ticks-overlay" aria-hidden="true">
+                        <span></span><span></span><span></span><span></span><span></span>
+                        <span></span><span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                    <div class="rating-thumb" id="rating-thumb" aria-hidden="true"></div>
+                    <span class="rating-scale-emoji rating-scale-emoji-bottom">N/A</span>
+                </div>
+            </div>
+
+            <div class="output-field">
+                <label for="drink-description">Description</label>
+                <textarea id="drink-description"></textarea>
+            </div>
+            <div class="output-field">
+                <label for="drink-notes">Notes</label>
+                <textarea id="drink-notes"></textarea>
+            </div>
+
+            <button id="save-btn">Save</button>
+            <!-- Only shown once there's actually a saved entry for the
+                 current tab to delete (see showOutputForCurrentTab). -->
+            <button id="delete-entry-btn" style="display:none">Delete entry</button>
+        </section>
+    </main>
+    <script src="github-storage.js?v=20261228b"></script>
+    <script src="app-settings.js?v=20261228b"></script>
+    <script src="tooltip.js?v=20261228b"></script>
+    <script src="ui.js?v=20261228b"></script>
+    <script src="script.js?v=20261228b"></script>
+    <script>
+        // Room tab bar (mobile only - see .room-tab-bar in styles.css).
+        // Tapping a tab scrolls straight to that room; the scroll listener
+        // below keeps the tab highlighted in sync if you swipe between
+        // rooms directly instead. Harmless no-op on a normal desktop-width
+        // window - main isn't horizontally scrollable there at all, and
+        // the tab bar itself is CSS-hidden, so none of this is visible.
+        const ROOM_IDS = ['ingredients-panel', 'cauldron-room', 'drink-room'];
+        const mainEl = document.querySelector('main');
+
+        document.querySelectorAll('.room-tab-bar .tab-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                const el = document.getElementById(btn.dataset.room);
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+            });
+        });
+
+        function updateActiveRoomTab() {
+            if (!mainEl) return;
+            const mainRect = mainEl.getBoundingClientRect();
+            const centerX = mainRect.left + mainRect.width / 2;
+            let closestId = ROOM_IDS[0];
+            let closestDist = Infinity;
+            ROOM_IDS.forEach(function(id) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const rect = el.getBoundingClientRect();
+                const dist = Math.abs((rect.left + rect.width / 2) - centerX);
+                if (dist < closestDist) { closestDist = dist; closestId = id; }
+            });
+            document.querySelectorAll('.room-tab-bar .tab-btn').forEach(function(btn) {
+                btn.classList.toggle('active', btn.dataset.room === closestId);
+            });
+        }
+
+        if (mainEl) {
+            mainEl.addEventListener('scroll', updateActiveRoomTab, { passive: true });
+            updateActiveRoomTab();
+        }
+    </script>
+</body>
+
+</html>
