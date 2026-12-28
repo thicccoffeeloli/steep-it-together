@@ -9,7 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261228b">
+    <link rel="stylesheet" href="styles.css?v=20261229a">
+    <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="trunk.css?v=20261229a">
 </head>
 
 <body>
@@ -25,7 +27,14 @@
             <a class="nav-tag is-active" aria-current="page" href="settings.html"><span class="nav-emoji" aria-hidden="true">⚙️</span><span class="nav-label">Settings</span></a>
         </nav>
     </header>
-    <h1>⚙️ Settings</h1>
+    <div class="open-book book-settings">
+    <div class="page-left">
+    <h1>Settings</h1>
+    <svg class="page-art" viewBox="0 0 120 96" aria-hidden="true"><g transform="translate(60 48)"><rect x="-8" y="-42" width="16" height="22" rx="4" fill="#b9832f" transform="rotate(0)"/><rect x="-8" y="-42" width="16" height="22" rx="4" fill="#b9832f" transform="rotate(45)"/><rect x="-8" y="-42" width="16" height="22" rx="4" fill="#b9832f" transform="rotate(90)"/><rect x="-8" y="-42" width="16" height="22" rx="4" fill="#b9832f" transform="rotate(135)"/><rect x="-8" y="-42" width="16" height="22" rx="4" fill="#b9832f" transform="rotate(180)"/><rect x="-8" y="-42" width="16" height="22" rx="4" fill="#b9832f" transform="rotate(225)"/><rect x="-8" y="-42" width="16" height="22" rx="4" fill="#b9832f" transform="rotate(270)"/><rect x="-8" y="-42" width="16" height="22" rx="4" fill="#b9832f" transform="rotate(315)"/><circle r="29" fill="#d9a441" stroke="#3b2314" stroke-width="3"/><circle r="11" fill="#f8edd3" stroke="#3b2314" stroke-width="3"/></g></svg>
+    <div class="tab-bar settings-chapters" aria-label="Chapters"></div>
+    </div>
+    <div class="page-right">
+    
 
     <div class="notes-page settings-section">
         <h2>Display</h2>
@@ -45,7 +54,7 @@
         <p class="note-callout" data-callout-id="settings-data">Move your data between devices, or keep a backup. Export downloads everything
             below as one file; Import replaces everything with whatever file you pick, so back up with Export
             first if you're not sure.</p>
-        <p class="settings-note"><strong>Included:</strong> ingredients, brew log, potential pairings, colours, blocked pairs, all the reference lists, any tabs you've added, and these settings.</p>
+        <p class="settings-note"><strong>Included:</strong> ingredients, brew log, potential pairings, colours, blocked pairs, all the reference lists, any tabs you've added, your cups, stickers and drawings, and these settings.</p>
         <p class="settings-note"><strong>Not included:</strong> uploaded pictures (ingredient icons, drink photos) - those live in the repo's Images folder.</p>
         <button id="export-data-btn">⬇️ Export all data</button>
         <div class="data-import-row">
@@ -79,12 +88,16 @@
             Only needed if you're switching to a different repo or token.</p>
         <button id="gh-disconnect-btn">🔌 Disconnect / change repo</button>
     </div>
+    <span id="panels-end" hidden></span>
+    </div>
+    </div>
 
-    <script src="github-storage.js?v=20261228b"></script>
-    <script src="app-settings.js?v=20261228b"></script>
-    <script src="tooltip.js?v=20261228b"></script>
-    <script src="ui.js?v=20261228b"></script>
-    <script src="settings.js?v=20261228b"></script>
+    <script src="github-storage.js?v=20261229a"></script>
+    <script src="app-settings.js?v=20261229a"></script>
+    <script src="tooltip.js?v=20261229a"></script>
+    <script src="ui.js?v=20261229a"></script>
+    <script src="settings.js?v=20261229a"></script>
+    <script src="book.js?v=20261229a"></script>
 </body>
 
 </html>

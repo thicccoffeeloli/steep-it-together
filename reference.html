@@ -9,7 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261228b">
+    <link rel="stylesheet" href="styles.css?v=20261229a">
+    <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="trunk.css?v=20261229a">
 </head>
 
 <body>
@@ -25,12 +27,10 @@
             <a class="nav-tag" href="settings.html"><span class="nav-emoji" aria-hidden="true">⚙️</span><span class="nav-label">Settings</span></a>
         </nav>
     </header>
+    <div class="open-book book-notepad">
+    <div class="page-left">
     <h1 id="reference-page-title">📝 Notepad</h1>
-
-    <!-- One Notepad list, plus any tabs you add yourself with "+". Every tab
-         is the same thing: a list of entries, each a Heading and a
-         Description (see reference-list.js). Deep-linkable via #hash (see
-         selectReferenceTab). -->
+    <svg class="page-art" viewBox="0 0 120 96" aria-hidden="true"><rect x="12" y="52" width="34" height="36" rx="8" fill="#546c8c" stroke="#3b2314" stroke-width="3"/><rect x="19" y="44" width="20" height="9" rx="3" fill="#4f2f1b"/><path d="M30 60C48 26 78 8 112 6 102 32 72 50 42 58z" fill="#fff8e8" stroke="#3b2314" stroke-width="3"/><path d="M24 74L100 16" stroke="#b9832f" stroke-width="3" stroke-linecap="round"/></svg>
     <div class="tab-bar">
         <button id="tab-notes" class="tab-btn" data-tab="notes" draggable="true">📝 Notepad</button>
         <!-- Makes a new list tab (see "User-created tabs" below). Starts
@@ -41,10 +41,17 @@
     </div>
     <div class="tab-move-row">
         <span>Move this tab:</span>
-        <button id="tab-move-left" type="button" class="sort-toggle-btn">◀ Left</button>
-        <button id="tab-move-right" type="button" class="sort-toggle-btn">Right ▶</button>
+        <button id="tab-move-left" type="button" class="sort-toggle-btn"><span class="up">▲ Up</span><span class="side">◀ Left</span></button>
+        <button id="tab-move-right" type="button" class="sort-toggle-btn"><span class="up">▼ Down</span><span class="side">Right ▶</span></button>
         <span>(or drag a tab to where you want it)</span>
     </div>
+    </div>
+    <div class="page-right">
+    
+
+    <!-- One Notepad list, plus any tabs you add yourself with "+". -->
+    
+    
 
     <div id="panel-notes" class="reference-panel">
         <div class="notes-page">
@@ -55,11 +62,15 @@
         </div>
     </div>
 
-    <script src="github-storage.js?v=20261228b"></script>
-    <script src="app-settings.js?v=20261228b"></script>
-    <script src="tooltip.js?v=20261228b"></script>
-    <script src="ui.js?v=20261228b"></script>
-    <script src="reference-list.js?v=20261228b"></script>
+    <span id="panels-end" hidden></span>
+    </div>
+    </div>
+
+    <script src="github-storage.js?v=20261229a"></script>
+    <script src="app-settings.js?v=20261229a"></script>
+    <script src="tooltip.js?v=20261229a"></script>
+    <script src="ui.js?v=20261229a"></script>
+    <script src="reference-list.js?v=20261229a"></script>
     <script>
         // The same two boxes in every tab. editLabel is what the box is called
         // while editing (an entry being read just shows its text).
@@ -164,14 +175,14 @@
                 e.preventDefault();
                 clearMarks();
                 const rect = target.getBoundingClientRect();
-                target.classList.add(e.clientX > rect.left + rect.width / 2 ? 'tab-drop-after' : 'tab-drop-before');
+                target.classList.add((innerWidth > 800 ? e.clientY > rect.top + rect.height / 2 : e.clientX > rect.left + rect.width / 2) ? 'tab-drop-after' : 'tab-drop-before');
             });
             bar.addEventListener('drop', function(e) {
                 const target = tabUnder(e);
                 if (!dragged || !target || target === dragged) return;
                 e.preventDefault();
                 const rect = target.getBoundingClientRect();
-                const after = e.clientX > rect.left + rect.width / 2;
+                const after = (innerWidth > 800 ? e.clientY > rect.top + rect.height / 2 : e.clientX > rect.left + rect.width / 2);
                 bar.insertBefore(dragged, after ? target.nextSibling : target);
                 saveTabOrder();
             });
@@ -213,7 +224,7 @@
         const tabBarEl = document.querySelector('.tab-bar');
         const addTabBtn = document.getElementById('tab-add');
         // Panels for new tabs go right before this script (after the last panel).
-        const panelsEnd = document.querySelector('script[src^="github-storage.js"]');
+        const panelsEnd = document.getElementById('panels-end');
 
         function copyItems(items) { return JSON.parse(JSON.stringify(items)); }
         function customTabKey(list) { return 'custom-' + list.id; }
@@ -360,6 +371,7 @@
             })
             .catch(function() {});
     </script>
+    <script src="book.js?v=20261229a"></script>
 </body>
 
 </html>

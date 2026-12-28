@@ -9,7 +9,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261228b">
+    <link rel="stylesheet" href="styles.css?v=20261229a">
+    <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="trunk.css?v=20261229a">
 </head>
 
 <body>
@@ -25,17 +27,24 @@
             <a class="nav-tag" href="settings.html"><span class="nav-emoji" aria-hidden="true">⚙️</span><span class="nav-label">Settings</span></a>
         </nav>
     </header>
+    <div class="open-book book-log">
+    <div class="page-left">
     <h1>Brew Log</h1>
+    <svg class="page-art" viewBox="0 0 120 96" aria-hidden="true"><path d="M40 22q-9-9 0-18M58 22q-9-9 0-18M74 22q-9-9 0-18" fill="none" stroke="#b9832f" stroke-width="3" stroke-linecap="round"/><ellipse cx="57" cy="88" rx="48" ry="5" fill="#d9a441"/><path d="M22 30h70v20a35 35 0 01-70 0z" fill="#fff8e8" stroke="#3b2314" stroke-width="3"/><path d="M92 37q22-2 18 15t-26 13" fill="none" stroke="#3b2314" stroke-width="3"/><path d="M28 39h58v8a29 29 0 01-58 0z" fill="#d9a441"/></svg>
+    <div class="tab-bar">
+        <button id="log-tab-summary" class="tab-btn" data-tab="summary">🧪 Combos</button>
+        <button id="log-tab-ratings" class="tab-btn" data-tab="ratings">⭐ Ratings</button>
+    </div>
+    </div>
+    <div class="page-right">
+    
 
     <!-- Two top-level tabs, each holding two sub-tabs (see SUB_TAB_KEYS in
          log.js) - everything is still rendered up front on load and just
          shown/hidden by selectLogTab/selectSubTab, deep-linkable via
          #hash (every one of the four old top-level hash values still
          works - see HASH_MAP). -->
-    <div class="tab-bar">
-        <button id="log-tab-summary" class="tab-btn" data-tab="summary">🧪 Combos</button>
-        <button id="log-tab-ratings" class="tab-btn" data-tab="ratings">⭐ Ratings</button>
-    </div>
+    
 
     <div id="log-panel-summary">
         <div class="tab-bar sub-tab-bar">
@@ -86,12 +95,16 @@
             <div id="book-area"></div>
         </div>
     </div>
+    <span id="panels-end" hidden></span>
+    </div>
+    </div>
 
-    <script src="github-storage.js?v=20261228b"></script>
-    <script src="app-settings.js?v=20261228b"></script>
-    <script src="tooltip.js?v=20261228b"></script>
-    <script src="ui.js?v=20261228b"></script>
-    <script src="log.js?v=20261228b"></script>
+    <script src="github-storage.js?v=20261229a"></script>
+    <script src="app-settings.js?v=20261229a"></script>
+    <script src="tooltip.js?v=20261229a"></script>
+    <script src="ui.js?v=20261229a"></script>
+    <script src="log.js?v=20261229a"></script>
+    <script src="book.js?v=20261229a"></script>
 </body>
 
 </html>

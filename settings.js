@@ -125,7 +125,8 @@ document.getElementById('import-data-btn').addEventListener('click', function() 
     window.addEventListener('steep-friends-status', showStatus);
 
     if (!window.steepFriends.available) {
-        linkA.value = 'Only works on the live site';
+        linkA.value = linkB.value = 'Only works on the live site';
+        document.getElementById('copy-friend-link-b').disabled = true;
         status.textContent = '';
         document.getElementById('friends-update-btn').disabled = true;
         return;

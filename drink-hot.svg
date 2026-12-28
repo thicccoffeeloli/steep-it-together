@@ -1,18 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
-    <!-- steam -->
-    <path d="M62,46 C50,38 50,28 62,20 C74,12 74,2 62,-6" fill="none" stroke="#5b2a86" stroke-width="3"
-        stroke-linecap="round" opacity="0.35" transform="translate(0,14)" />
-    <path d="M92,46 C80,38 80,28 92,20 C104,12 104,2 92,-6" fill="none" stroke="#5b2a86" stroke-width="3"
-        stroke-linecap="round" opacity="0.35" transform="translate(0,14)" />
-
-    <!-- mug body -->
-    <rect x="38" y="64" width="76" height="66" rx="10" fill="#fffaf1" stroke="#5b2a86" stroke-width="3" />
-    <!-- liquid -->
-    <path d="M42,72 h68 v10 a34,10 0 0 1 -68,0 Z" fill="#d9a441" />
-    <!-- handle -->
-    <path d="M114,80 C138,80 138,116 114,116" fill="none" stroke="#5b2a86" stroke-width="6"
-        stroke-linecap="round" />
-
-    <!-- saucer -->
-    <ellipse cx="76" cy="136" rx="46" ry="8" fill="#ece1f7" stroke="#5b2a86" stroke-width="2" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -6 136 114"><path d="M46 24q-10-10 0-20M64 24q-10-10 0-20M80 24q-10-10 0-20" fill="none" stroke="#b9832f" stroke-width="3" stroke-linecap="round"/><ellipse cx="62" cy="96" rx="52" ry="6" fill="#d9a441"/><path d="M26 32h70v24a35 35 0 01-70 0z" fill="#fff8e8" stroke="#3b2314" stroke-width="3"/><path d="M96 40q24-2 20 16t-28 14" fill="none" stroke="#3b2314" stroke-width="3"/><path d="M32 42h58v10a29 29 0 01-58 0z" fill="#d9a441"/></svg>
