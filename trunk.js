@@ -20,14 +20,17 @@
     const phone = window.matchMedia('(max-width: 800px)');
     function fit() {
         if (phone.matches) { stage.style.transform = ''; return; }
+        // Not innerWidth/innerHeight: on a touch screen those grow to include the
+        // 1440px board itself, which would leave it unshrunk and cut off.
+        const winW = document.documentElement.clientWidth, winH = document.documentElement.clientHeight;
         // A wide window gets a wider case: the first and third panels share the extra.
-        const extra = Math.round(Math.min(560, Math.max(0, innerWidth / innerHeight * 900 - 1440)));
+        const extra = Math.round(Math.min(560, Math.max(0, winW / winH * 900 - 1440)));
         const root = document.documentElement.style;
         root.setProperty('--L', Math.round(extra / 2) + 'px');
         root.setProperty('--R', extra - Math.round(extra / 2) + 'px');
         const W = 1440 + extra;
-        const s = Math.min(innerWidth / W, innerHeight / 900);
-        stage.style.transform = 'translate(' + Math.max(0, (innerWidth - W * s) / 2) + 'px,' + Math.max(0, (innerHeight - 900 * s) / 2) + 'px) scale(' + s + ')';
+        const s = Math.min(winW / W, winH / 900);
+        stage.style.transform = 'translate(' + Math.max(0, (winW - W * s) / 2) + 'px,' + Math.max(0, (winH - 900 * s) / 2) + 'px) scale(' + s + ')';
     }
     window.addEventListener('resize', fit);
     stage.prepend($('#case-title'), $('.books'));
