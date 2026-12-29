@@ -11,7 +11,11 @@
             var meta = document.querySelector('meta[name="viewport"]');
             var sideways = window.matchMedia('(orientation: landscape)');
             if (Math.min(screen.width, screen.height) >= 600 || !window.matchMedia('(pointer: coarse)').matches) return;
-            function set() { meta.content = sideways.matches ? 'width=780' : 'width=device-width, initial-scale=1.0'; }
+            function set() {
+                // Upright: the trunk itself, one compartment per screen (rooms.js).
+                meta.content = sideways.matches ? 'width=780' : 'width=840';
+                document.documentElement.classList.toggle('rooms', !sideways.matches);
+            }
             set();
             if (sideways.addEventListener) sideways.addEventListener('change', set);
         })();
@@ -21,9 +25,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261229c">
+    <link rel="stylesheet" href="styles.css?v=20261229d">
     <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="trunk.css?v=20261229c">
+    <link rel="stylesheet" href="trunk.css?v=20261229d">
+    <link rel="stylesheet" href="rooms.css?v=20261229d">
 </head>
 
 <body class="home-page">
@@ -240,14 +245,14 @@
         </section>
     </main>
 </div>
-    <script src="github-storage.js?v=20261229c"></script>
-    <script src="app-settings.js?v=20261229c"></script>
-    <script src="tooltip.js?v=20261229c"></script>
-    <script src="ui.js?v=20261229c"></script>
-    <script src="script.js?v=20261229c"></script>
-    <script src="decor.js?v=20261229c"></script>
-    <script src="trunk.js?v=20261229c"></script>
-    <script src="cups.js?v=20261229c"></script>
+    <script src="github-storage.js?v=20261229d"></script>
+    <script src="app-settings.js?v=20261229d"></script>
+    <script src="tooltip.js?v=20261229d"></script>
+    <script src="ui.js?v=20261229d"></script>
+    <script src="script.js?v=20261229d"></script>
+    <script src="decor.js?v=20261229d"></script>
+    <script src="trunk.js?v=20261229d"></script>
+    <script src="cups.js?v=20261229d"></script>
     <script>
         // Room tab bar (mobile only - see .room-tab-bar in styles.css).
         // Tapping a tab scrolls straight to that room; the scroll listener
@@ -288,6 +293,7 @@
             updateActiveRoomTab();
         }
     </script>
+    <script src="rooms.js?v=20261229d"></script>
 </body>
 
 </html>

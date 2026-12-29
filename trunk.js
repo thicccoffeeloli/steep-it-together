@@ -19,6 +19,7 @@
     // scale the board (900 tall, 1440 or more wide) to the window
     const phone = window.matchMedia('(max-width: 800px)');
     function fit() {
+        if (document.documentElement.classList.contains('rooms')) return; // rooms.js places the board
         if (phone.matches) { stage.style.transform = ''; return; }
         // Not innerWidth/innerHeight: on a touch screen those grow to include the
         // 1440px board itself, which would leave it unshrunk and cut off.

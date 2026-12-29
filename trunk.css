@@ -403,3 +403,5 @@ body.home-page { margin: 0; padding: 0; height: 100vh; overflow: hidden; display
 /* touch screens: the board is 1440px before it is shrunk, so never let it widen the page */
 @media (min-width: 801px) { html:has(body.home-page), body.home-page { width: 100%; height: 100%; overflow: hidden; } }
 @media (max-width: 800px) { .data-import-row { flex-wrap: wrap; } .data-import-row input { min-width: 0; max-width: 100%; } }
+/* leave the Save corner free while the quill or a sticker is in hand */
+#deco-layer.active canvas { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 86px), calc(100% - 86px) 100%, 0 100%); }

@@ -1,0 +1,22 @@
+/* Phones held upright: see rooms.js. The page is 840px wide there, about 2.2 times the real screen. */
+#rooms-top, #rooms-nav { display: none; }
+html.rooms #rooms-top { display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; position: fixed; z-index: 30; left: 0; right: 0; top: 0; height: 112px; padding: 0 28px; background: #f3e3c2; border-bottom: 4px solid #b9832f; }
+html.rooms #rooms-top #case-title { position: static; width: auto; height: auto; font-size: 50px; white-space: nowrap; }
+html.rooms #rooms-top #case-title svg { display: none; }
+html.rooms #rooms-top .books { display: flex; gap: 34px; margin: 0; }
+html.rooms #rooms-top .book { position: relative; left: auto !important; top: 0; width: 52px; height: 62px; margin-bottom: 24px; }
+html.rooms #rooms-top .book span { font-size: 20px; width: 90px; left: -19px; top: 64px; }
+html.rooms #rooms-nav { display: flex; position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; height: 124px; background: #4f2f1b; border-top: 6px solid #b9832f; box-sizing: border-box; }
+html.rooms #rooms-nav button { flex: 1; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; background: none; color: #f8edd3; font: 600 31px 'Fredoka', sans-serif; }
+html.rooms #rooms-nav button.here { background: #d9a441; color: #3b2314; }
+html.rooms #stage { touch-action: pan-y; }
+html.rooms #stage.sliding { transition: transform .3s ease-out; }
+html.rooms #stage #ingredients-panel { height: var(--room-list); }
+html.rooms #stage .ingredient .icon-label, html.rooms #stage .ingredient:not(.icon-mode-chip) { font-size: 12.5px; }
+/* messages and menus sit outside the board, so enlarge them back to normal size */
+html.rooms body > :not(#stage):not(#rooms-top):not(#rooms-nav) { zoom: 2.1; }
+/* clip the board to the screen, or its hidden compartments would widen the page and shrink everything */
+html.rooms { overflow: hidden; }
+html.rooms body.home-page { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+html.rooms #stage > .deco:first-of-type > div:first-child { display: none; } /* the flourish under the big title */
+html.rooms #practice-tag { bottom: 62px !important; }

@@ -1,0 +1,79 @@
+// Phones held upright: the same trunk as on a laptop, one compartment per screen.
+// Swipe sideways or use the bottom tabs, like the old Ingredients / Cauldron / Drink rooms.
+(function() {
+    const html = document.documentElement, stage = document.getElementById('stage');
+    const title = document.getElementById('case-title'), books = document.querySelector('.books');
+    const TOP = 112, BOTTOM = 124; // bar heights; the page is 840 wide on a phone
+    // the part of the 1440 x 900 board each room shows
+    const ROOMS = [
+        { id: 'ingredients', label: '🌿 Ingredients', x: 14, y: 40, w: 432, h: 0 }, // full width, list runs to the bottom
+        { id: 'cauldron', label: '🍯 Cauldron', x: 508, y: 98, w: 558, h: 776 },
+        { id: 'drink', label: '🍵 Drink', x: 1054, y: 126, w: 380, h: 748 }
+    ];
+    let now = 0;
+    const top = document.createElement('div'), nav = document.createElement('nav');
+    top.id = 'rooms-top'; nav.id = 'rooms-nav';
+    ROOMS.forEach(function(r, i) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.id = 'rooms-' + r.id; b.textContent = r.label;
+        b.onclick = function() { show(i); };
+        nav.append(b);
+    });
+    document.body.append(top, nav);
+
+    function view(i) {
+        const r = ROOMS[i], W = html.clientWidth, H = html.clientHeight - TOP - BOTTOM;
+        const s = r.h ? Math.min(W / r.w, H / r.h) : W / r.w;
+        return { s: s, x: (W - r.w * s) / 2 - r.x * s, y: TOP + (r.h ? (H - r.h * s) / 2 : 0) - r.y * s, H: H };
+    }
+    function place(drag) {
+        const v = view(now);
+        stage.style.transform = 'translate(' + (v.x + (drag || 0)) + 'px,' + v.y + 'px) scale(' + v.s + ')';
+    }
+    function show(i) {
+        now = Math.max(0, Math.min(ROOMS.length - 1, i));
+        if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+        Array.from(nav.children).forEach(function(b, n) { b.classList.toggle('here', n === now); });
+        stage.classList.add('sliding');
+        place();
+    }
+    function setUp() {
+        if (!html.classList.contains('rooms')) {
+            if (top.contains(title)) { stage.prepend(title, books); stage.style.transform = ''; window.dispatchEvent(new Event('resize')); }
+            return;
+        }
+        if (!top.contains(title)) {
+            top.append(title, books);
+            html.style.setProperty('--L', '0px'); html.style.setProperty('--R', '0px');
+        }
+        const v = view(0);
+        html.style.setProperty('--room-list', Math.min(658, ROOMS[0].y + v.H / v.s - 196) + 'px');
+        show(now);
+    }
+
+    // swiping: only a clearly sideways move counts, and never on something that is dragged itself
+    let from = null;
+    stage.addEventListener('touchstart', function(e) {
+        const own = e.target.closest('input, textarea, canvas, .sticker, #sticker-shelf, #cup-editor');
+        from = html.classList.contains('rooms') && e.touches.length === 1 && !own ? { x: e.touches[0].clientX, y: e.touches[0].clientY, on: false } : null;
+    }, { passive: true });
+    stage.addEventListener('touchmove', function(e) {
+        if (!from) return;
+        const dx = e.touches[0].clientX - from.x, dy = e.touches[0].clientY - from.y;
+        if (!from.on) {
+            if (Math.abs(dy) > 24 && Math.abs(dy) > Math.abs(dx)) { from = null; return; }
+            if (Math.abs(dx) < 24 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+            from.on = true;
+        }
+        if (e.cancelable) e.preventDefault();
+        stage.classList.remove('sliding');
+        from.dx = dx; place(dx);
+    }, { passive: false });
+    function end() {
+        if (from && from.on) show(now + (from.dx < -110 ? 1 : from.dx > 110 ? -1 : 0));
+        from = null;
+    }
+    stage.addEventListener('touchend', end); stage.addEventListener('touchcancel', end);
+    window.addEventListener('resize', setUp);
+    setUp();
+})();
