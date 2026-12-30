@@ -9,11 +9,14 @@
         // starts, but far too short for it: lay it out just under that instead.
         (function() {
             var meta = document.querySelector('meta[name="viewport"]');
-            var sideways = window.matchMedia('(orientation: landscape)');
+            // The phone's own rotation, not the window's shape: an open keyboard makes the window wide.
+            var turn = window.screen.orientation, shape = window.matchMedia('(orientation: landscape)');
+            function sideways() { return turn && turn.type ? turn.type.indexOf('landscape') === 0 : shape.matches; }
             if (Math.min(screen.width, screen.height) >= 600 || !window.matchMedia('(pointer: coarse)').matches) return;
-            function set() { meta.content = sideways.matches ? 'width=780' : 'width=device-width, initial-scale=1.0'; }
+            function set() { meta.content = sideways() ? 'width=780' : 'width=device-width, initial-scale=1.0'; }
             set();
-            if (sideways.addEventListener) sideways.addEventListener('change', set);
+            if (turn && turn.addEventListener) turn.addEventListener('change', set);
+            else if (shape.addEventListener) shape.addEventListener('change', set);
         })();
     </script>
     <title>Steep It Together — Combo Notes</title>
@@ -21,9 +24,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261229d">
+    <link rel="stylesheet" href="styles.css?v=20261230a">
     <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="trunk.css?v=20261229d">
+    <link rel="stylesheet" href="trunk.css?v=20261230a">
 </head>
 
 <body>
@@ -69,11 +72,12 @@
     </div>
     </div>
 
-    <script src="github-storage.js?v=20261229d"></script>
-    <script src="tooltip.js?v=20261229d"></script>
-    <script src="ui.js?v=20261229d"></script>
-    <script src="combo-detail.js?v=20261229d"></script>
-    <script src="book.js?v=20261229d"></script>
+    <script src="github-storage.js?v=20261230a"></script>
+    <script src="tooltip.js?v=20261230a"></script>
+    <script src="ui.js?v=20261230a"></script>
+    <script src="combo-detail.js?v=20261230a"></script>
+    <script src="book.js?v=20261230a"></script>
+    <script src="touch.js?v=20261230a"></script>
 </body>
 
 </html>

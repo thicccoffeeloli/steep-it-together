@@ -30,10 +30,11 @@
         const v = view(now);
         stage.style.transform = 'translate(' + (v.x + (drag || 0)) + 'px,' + v.y + 'px) scale(' + v.s + ')';
     }
+    function mark() { Array.from(nav.children).forEach(function(b, n) { b.classList.toggle('here', n === now); }); }
     function show(i) {
         now = Math.max(0, Math.min(ROOMS.length - 1, i));
         if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
-        Array.from(nav.children).forEach(function(b, n) { b.classList.toggle('here', n === now); });
+        mark();
         stage.classList.add('sliding');
         place();
     }
@@ -48,7 +49,9 @@
         }
         const v = view(0);
         html.style.setProperty('--room-list', Math.min(658, ROOMS[0].y + v.H / v.s - 196) + 'px');
-        show(now);
+        const typing = document.activeElement;
+        if (typing && typing.closest('#ingredients-panel') && typing.matches('input')) typing.scrollIntoView({ block: 'center' });
+        mark(); place(); // not show(): the keyboard opening is a resize too, and must keep its field
     }
 
     // swiping: only a clearly sideways move counts, and never on something that is dragged itself

@@ -17,6 +17,6 @@ html.rooms #stage .ingredient .icon-label, html.rooms #stage .ingredient:not(.ic
 html.rooms body > :not(#stage):not(#rooms-top):not(#rooms-nav) { zoom: 2.1; }
 /* clip the board to the screen, or its hidden compartments would widen the page and shrink everything */
 html.rooms { overflow: hidden; }
-html.rooms body.home-page { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+html.rooms body.home-page { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; overflow: clip; }
 html.rooms #stage > .deco:first-of-type > div:first-child { display: none; } /* the flourish under the big title */
 html.rooms #practice-tag { bottom: 62px !important; }

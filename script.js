@@ -876,6 +876,19 @@ function buildIngredientsPanel() {
         }
         div.appendChild(h3);
 
+        // The same menu as a button, for touch screens (hidden elsewhere in trunk.css).
+        const moreBtn = document.createElement('button');
+        moreBtn.type = 'button';
+        moreBtn.className = 'section-more';
+        moreBtn.textContent = '＋';
+        moreBtn.setAttribute('aria-label', 'Add to or edit ' + section.section);
+        moreBtn.addEventListener('click', function(e) {
+            e.stopPropagation(); // a click anywhere closes the menu
+            const r = moreBtn.getBoundingClientRect();
+            moreBtn.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left, clientY: r.bottom + 6 }));
+        });
+        div.appendChild(moreBtn);
+
         // Right-click for Add ingredient/Rename/Delete - stopPropagation so
         // right-clicking a specific ingredient inside (see createIngredientEl)
         // doesn't also bubble up and show this section's menu on top of/
@@ -1028,10 +1041,12 @@ function showContextMenu(clientX, clientY, items) {
 
     // Clamped so it never renders partly off-screen regardless of where on
     // the page the right-click happened.
-    const maxLeft = window.innerWidth - menu.offsetWidth - 8;
-    const maxTop = window.innerHeight - menu.offsetHeight - 8;
-    menu.style.left = Math.min(clientX, Math.max(8, maxLeft)) + 'px';
-    menu.style.top = Math.min(clientY, Math.max(8, maxTop)) + 'px';
+    // On a phone the menu is enlarged with CSS zoom, which multiplies left/top too.
+    const zoom = parseFloat(getComputedStyle(menu).zoom) || 1;
+    const maxLeft = document.documentElement.clientWidth / zoom - menu.offsetWidth - 8;
+    const maxTop = document.documentElement.clientHeight / zoom - menu.offsetHeight - 8;
+    menu.style.left = Math.min(clientX / zoom, Math.max(8, maxLeft)) + 'px';
+    menu.style.top = Math.min(clientY / zoom, Math.max(8, maxTop)) + 'px';
 }
 
 function hideContextMenu() {

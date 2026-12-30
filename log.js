@@ -397,7 +397,7 @@ function pairCellKey() {
         { gradient: ratingGradientCss(), from: '0', to: '10', label: 'Average rating ✓' },
         { swatch: '#b0b0b0', text: '✓', label: 'Brewed, not rated' },
         { swatch: 'var(--card-bg)', border: '1px solid var(--border)', text: '✗', label: 'Not brewed yet (click to brew)' },
-        { swatch: 'repeating-linear-gradient(45deg, #ece6ef, #ece6ef 3px, #ddd3e2 3px, #ddd3e2 6px)', text: '⛔', label: 'Blocked (right-click any cell to block/unblock)' },
+        { swatch: 'repeating-linear-gradient(45deg, #ece6ef, #ece6ef 3px, #ddd3e2 3px, #ddd3e2 6px)', text: '⛔', label: 'Blocked (' + (window.matchMedia('(pointer: coarse)').matches ? 'press and hold' : 'right-click') + ' any cell to block/unblock)' },
         { swatch: 'transparent', text: '⭐', label: 'Starred' },
         { swatch: 'transparent', text: '🔁', label: 'Try again' }
     ]);
@@ -610,7 +610,11 @@ function renderCategoryMatrix() {
             if (catPairs.length > 0) {
                 td.addEventListener('contextmenu', function(e) {
                     e.preventDefault();
-                    setPairsBlocked(catPairs, !allPairsBlocked(rowCat, colCat));
+                    const block = !allPairsBlocked(rowCat, colCat);
+                    // easy to do by accident with a finger, and it covers a whole group at once
+                    if (window.matchMedia('(pointer: coarse)').matches &&
+                        !confirm((block ? 'Block' : 'Unblock') + ' all ' + catPairs.length + ' pairings of ' + rowCat + ' and ' + colCat + '?')) return;
+                    setPairsBlocked(catPairs, block);
                 });
             }
 
