@@ -78,7 +78,7 @@ body:not(.home-page) .notes-page h2, body:not(.home-page) h2 { background-image:
     @keyframes leaf { 70% { opacity: 1; } to { transform: rotateY(-100deg); opacity: 0; } }
 }
 @media (max-width: 800px) { .page-left .settings-chapters { display: none; } }
-@media (min-width: 801px) {
+@media (min-width: 801px), (pointer: fine), (pointer: none) {
 /* ===== Front page: the case, drawn on a 1440 x 900 board and scaled to the window ===== */
 body.home-page { margin: 0; padding: 0; height: 100vh; overflow: hidden; display: block; background: radial-gradient(ellipse at 50% 35%, #f7ead0, #e8d2a8); }
 #stage { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; transform-origin: 0 0; font-family: 'Fredoka', sans-serif; color: #3b2314; }
@@ -354,7 +354,8 @@ body.home-page { margin: 0; padding: 0; height: 100vh; overflow: hidden; display
 #cup-editor { top: 548px; left: calc(1094px + var(--L) + (298px + var(--R)) / 2 - 113px); }
 }
 
-@media (max-width: 800px) {
+@media (max-width: 800px) and (pointer: coarse) {
+    html, body.home-page { height: auto; overflow: auto; }
     .deco, #sign, #pulley, #all-lever, #lid, #crystals, #cog-board, #fix-board, .note, .count-step, .pair-arrow, #sticker-shelf, #deco-layer, .notes-head, .lever, .charm, .charm-string, #random-brew-btn svg { display: none !important; }
     #case-title { margin: 10px 0 0; text-align: center; font: 400 34px 'Berkshire Swash', cursive; color: #80530f; }
     #case-title::before { display: none; }
@@ -370,10 +371,10 @@ body.home-page { margin: 0; padding: 0; height: 100vh; overflow: hidden; display
     .pair-shelf .pairing-add-form { display: flex; gap: 6px; margin-top: 10px; } .pair-shelf .pairing-add-form input { flex: 1; min-width: 0; }
     .pair-unknown { display: none; }
 }
-@media (max-width: 800px) { .cup-edit-btn, #cup-editor { display: none !important; } }
+@media (max-width: 800px) and (pointer: coarse) { .cup-edit-btn, #cup-editor { display: none !important; } }
 
 /* --- labels, rating marks and a bigger Notes box --- */
-@media (min-width: 801px) {
+@media (min-width: 801px), (pointer: fine), (pointer: none) {
     #stage #temp-tabs .temp-btn { width: 44px; height: 50px; padding: 2px 0 8px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
     #stage #temp-tabs .temp-btn small { font: 600 10px/1 'Fredoka'; }
     #stage #temp-tabs #hot-tab.active, #stage #temp-tabs #cold-tab.active, #stage #temp-tabs #stovetop-tab.active { height: 58px; }
@@ -398,10 +399,10 @@ body.home-page { margin: 0; padding: 0; height: 100vh; overflow: hidden; display
     #stage #delete-entry-btn::after { content: '🗑️ Delete'; font: 600 14px 'Fredoka'; color: #fff6e0; }
 }
 /* narrow window: keep the cup clear of the pencil and camera buttons */
-@media (min-width: 801px) { #stage #drink-image { width: min(160px, calc(100% - 112px)); height: 104px; margin-bottom: 14px; } }
+@media (min-width: 801px), (pointer: fine), (pointer: none) { #stage #drink-image { width: min(160px, calc(100% - 112px)); height: 104px; margin-bottom: 14px; } }
 
 /* touch screens: the board is 1440px before it is shrunk, so never let it widen the page */
-@media (min-width: 801px) { html:has(body.home-page), body.home-page { width: 100%; height: 100%; overflow: hidden; } }
+@media (min-width: 801px), (pointer: fine), (pointer: none) { html:has(body.home-page), body.home-page { width: 100%; height: 100%; overflow: hidden; } }
 @media (max-width: 800px) { .data-import-row { flex-wrap: wrap; } .data-import-row input { min-width: 0; max-width: 100%; } }
 /* leave the Save corner free while the quill or a sticker is in hand */
 #deco-layer.active canvas { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 86px), calc(100% - 86px) 100%, 0 100%); }

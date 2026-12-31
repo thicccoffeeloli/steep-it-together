@@ -1,9 +1,12 @@
-// Phones held upright: the same trunk as on a laptop, one compartment per screen.
+// Phones held upright, and narrow laptop windows: the same trunk, one compartment at a time.
 // Swipe sideways or use the bottom tabs, like the old Ingredients / Cauldron / Drink rooms.
 (function() {
     const html = document.documentElement, stage = document.getElementById('stage');
     const title = document.getElementById('case-title'), books = document.querySelector('.books');
-    const TOP = 112, BOTTOM = 124; // bar heights; the page is 840 wide on a phone
+    let TOP = 112, BOTTOM = 124; // bar heights; the page is 840 wide on a phone
+    // set by the script in index.html's head on phones, which also widens their page to 840
+    const phone = Math.min(screen.width, screen.height) < 600 && window.matchMedia('(pointer: coarse)').matches;
+    const NARROW = 864; // below this the whole trunk would be too small to read
     // the part of the 1440 x 900 board each room shows
     const ROOMS = [
         { id: 'ingredients', label: '🌿 Ingredients', x: 14, y: 40, w: 432, h: 0 }, // full width, list runs to the bottom
@@ -23,6 +26,13 @@
 
     function view(i) {
         const r = ROOMS[i], W = html.clientWidth, H = html.clientHeight - TOP - BOTTOM;
+        if (!phone) {
+            // A window is wider for its height than a phone: fit the height, and let
+            // the compartments next door fill the rest.
+            const h = r.h || 600, s = Math.min(W / r.w, H / h), seen = W / s;
+            const left = Math.max(0, Math.min(1440 - seen, r.x + (r.w - seen) / 2));
+            return { s: s, x: seen >= 1440 ? (W - 1440 * s) / 2 : -left * s, y: TOP + (H - h * s) / 2 - r.y * s, H: H };
+        }
         const s = r.h ? Math.min(W / r.w, H / r.h) : W / r.w;
         return { s: s, x: (W - r.w * s) / 2 - r.x * s, y: TOP + (r.h ? (H - r.h * s) / 2 : 0) - r.y * s, H: H };
     }
@@ -39,14 +49,19 @@
         place();
     }
     function setUp() {
+        if (!phone) {
+            html.classList.toggle('rooms', html.clientWidth < NARROW);
+            html.classList.toggle('window', html.clientWidth < NARROW);
+            TOP = 56; BOTTOM = 62;
+        }
         if (!html.classList.contains('rooms')) {
             if (top.contains(title)) { stage.prepend(title, books); stage.style.transform = ''; window.dispatchEvent(new Event('resize')); }
             return;
         }
         if (!top.contains(title)) {
             top.append(title, books);
-            html.style.setProperty('--L', '0px'); html.style.setProperty('--R', '0px');
         }
+        html.style.setProperty('--L', '0px'); html.style.setProperty('--R', '0px');
         const v = view(0);
         html.style.setProperty('--room-list', Math.min(658, ROOMS[0].y + v.H / v.s - 196) + 'px');
         const typing = document.activeElement;

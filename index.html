@@ -12,7 +12,15 @@
             // The phone's own rotation, not the window's shape: an open keyboard makes the window wide.
             var turn = window.screen.orientation, shape = window.matchMedia('(orientation: landscape)');
             function sideways() { return turn && turn.type ? turn.type.indexOf('landscape') === 0 : shape.matches; }
-            if (Math.min(screen.width, screen.height) >= 600 || !window.matchMedia('(pointer: coarse)').matches) return;
+            if (!window.matchMedia('(pointer: coarse)').matches) return;
+            if (Math.min(screen.width, screen.height) >= 600) { // tablet: never narrower than the trunk needs
+                if (Math.min(screen.width, screen.height) < 840) {
+                    var fitTablet = function() { meta.content = sideways() ? 'width=device-width, initial-scale=1.0' : 'width=840'; };
+                    fitTablet();
+                    if (turn && turn.addEventListener) turn.addEventListener('change', fitTablet);
+                }
+                return;
+            }
             function set() {
                 // Upright: the trunk itself, one compartment per screen (rooms.js).
                 meta.content = sideways() ? 'width=780' : 'width=840';
@@ -28,10 +36,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=20261231a">
+    <link rel="stylesheet" href="styles.css?v=20261231b">
     <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="trunk.css?v=20261231a">
-    <link rel="stylesheet" href="rooms.css?v=20261231a">
+    <link rel="stylesheet" href="trunk.css?v=20261231b">
+    <link rel="stylesheet" href="rooms.css?v=20261231b">
 </head>
 
 <body class="home-page">
@@ -248,14 +256,14 @@
         </section>
     </main>
 </div>
-    <script src="github-storage.js?v=20261231a"></script>
-    <script src="app-settings.js?v=20261231a"></script>
-    <script src="tooltip.js?v=20261231a"></script>
-    <script src="ui.js?v=20261231a"></script>
-    <script src="script.js?v=20261231a"></script>
-    <script src="decor.js?v=20261231a"></script>
-    <script src="trunk.js?v=20261231a"></script>
-    <script src="cups.js?v=20261231a"></script>
+    <script src="github-storage.js?v=20261231b"></script>
+    <script src="app-settings.js?v=20261231b"></script>
+    <script src="tooltip.js?v=20261231b"></script>
+    <script src="ui.js?v=20261231b"></script>
+    <script src="script.js?v=20261231b"></script>
+    <script src="decor.js?v=20261231b"></script>
+    <script src="trunk.js?v=20261231b"></script>
+    <script src="cups.js?v=20261231b"></script>
     <script>
         // Room tab bar (mobile only - see .room-tab-bar in styles.css).
         // Tapping a tab scrolls straight to that room; the scroll listener
@@ -296,8 +304,8 @@
             updateActiveRoomTab();
         }
     </script>
-    <script src="rooms.js?v=20261231a"></script>
-    <script src="touch.js?v=20261231a"></script>
+    <script src="rooms.js?v=20261231b"></script>
+    <script src="touch.js?v=20261231b"></script>
 </body>
 
 </html>

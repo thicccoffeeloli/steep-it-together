@@ -228,7 +228,7 @@ main {
    instead sidesteps that entirely - each section gets the full available
    height on its own turn, none of them still needs to divide space with
    the other two. */
-@media (max-width: 800px) {
+@media (max-width: 800px) and (pointer: coarse) {
     .room-tab-bar {
         display: flex;
     }

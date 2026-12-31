@@ -17,7 +17,7 @@
     const panel = $('#ingredients-panel');
 
     // scale the board (900 tall, 1440 or more wide) to the window
-    const phone = window.matchMedia('(max-width: 800px)');
+    const phone = window.matchMedia('(max-width: 800px) and (pointer: coarse)');
     function fit() {
         if (document.documentElement.classList.contains('rooms')) return; // rooms.js places the board
         if (phone.matches) { stage.style.transform = ''; return; }
