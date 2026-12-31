@@ -9,7 +9,7 @@
     const NARROW = 864; // below this the whole trunk would be too small to read
     // the part of the 1440 x 900 board each room shows
     const ROOMS = [
-        { id: 'ingredients', label: '🌿 Ingredients', x: 14, y: 40, w: 432, h: 0 }, // full width, list runs to the bottom
+        { id: 'ingredients', label: '🌿 Ingredients', x: 14, y: 42, w: 432, h: 0 }, // full width, list runs to the bottom
         { id: 'cauldron', label: '🍯 Cauldron', x: 508, y: 98, w: 558, h: 776 },
         { id: 'drink', label: '🍵 Drink', x: 1054, y: 126, w: 380, h: 748 }
     ];
@@ -24,17 +24,19 @@
     });
     document.body.append(top, nav);
 
+    // The case's top edge (128 on the board) sits at the same height in every room, so nothing
+    // steps up or down between them. The room above it is what Ingredients needs for its colour key.
+    const EDGE = 128, FOOT = 874;
     function view(i) {
         const r = ROOMS[i], W = html.clientWidth, H = html.clientHeight - TOP - BOTTOM;
-        if (!phone) {
-            // A window is wider for its height than a phone: fit the height, and let
-            // the compartments next door fill the rest.
-            const h = r.h || 600, s = Math.min(W / r.w, H / h), seen = W / s;
-            const left = Math.max(0, Math.min(1440 - seen, r.x + (r.w - seen) / 2));
-            return { s: s, x: seen >= 1440 ? (W - 1440 * s) / 2 : -left * s, y: TOP + (H - h * s) / 2 - r.y * s, H: H };
-        }
-        const s = r.h ? Math.min(W / r.w, H / r.h) : W / r.w;
-        return { s: s, x: (W - r.w * s) / 2 - r.x * s, y: TOP + (r.h ? (H - r.h * s) / 2 : 0) - r.y * s, H: H };
+        const first = phone ? W / ROOMS[0].w : Math.min(W / ROOMS[0].w, H / 600);
+        const level = TOP + (EDGE - ROOMS[0].y) * first;
+        const s = r.h ? Math.min(W / r.w, (TOP + H - level) / (FOOT - EDGE)) : first;
+        const seen = W / s;
+        let left = r.x + (r.w - seen) / 2;
+        // a window is wider for its height than a phone: the compartments next door fill the rest
+        if (!phone && seen < 1440) left = Math.max(0, Math.min(1440 - seen, left));
+        return { s: s, x: !phone && seen >= 1440 ? (W - 1440 * s) / 2 : -left * s, y: level - EDGE * s, H: H };
     }
     function place(drag) {
         const v = view(now);
@@ -63,7 +65,7 @@
         }
         html.style.setProperty('--L', '0px'); html.style.setProperty('--R', '0px');
         const v = view(0);
-        html.style.setProperty('--room-list', Math.min(658, ROOMS[0].y + v.H / v.s - 196) + 'px');
+        html.style.setProperty('--room-list', Math.min(658, (TOP + v.H - v.y) / v.s - 196) + 'px');
         const typing = document.activeElement;
         if (typing && typing.closest('#ingredients-panel') && typing.matches('input')) typing.scrollIntoView({ block: 'center' });
         mark(); place(); // not show(): the keyboard opening is a resize too, and must keep its field
