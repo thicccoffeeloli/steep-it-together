@@ -23,8 +23,6 @@ html.rooms #practice-tag { bottom: 62px !important; }
 /* smoothness: slide one ready-made layer, and let the sign come to rest */
 html.rooms #stage.dragging { will-change: transform; }
 html.rooms #sign { animation-iteration-count: 2; }
-/* shelves scrolled out of sight are not laid out or drawn */
-html.rooms #stage .ingredient-section { content-visibility: auto; contain-intrinsic-size: auto 330px; }
 /* a narrow laptop window or a tablet: real-size pixels, so the bars are drawn at half size */
 html.rooms.window #rooms-top, html.rooms.window #rooms-nav { zoom: .5; }
 html.rooms.window body > :not(#stage):not(#rooms-top):not(#rooms-nav) { zoom: 1; }

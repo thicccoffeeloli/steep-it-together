@@ -760,7 +760,8 @@ function buildIngredientsPanel() {
         div.className = 'ingredient-section';
         div.dataset.section = section.section;
 
-        const isCollapsed = collapsedSections.has(section.section);
+        // while searching, every section with a match is open, or the match couldn't be seen
+        const isCollapsed = !ingredientSearchQuery && collapsedSections.has(section.section);
 
         const h3 = document.createElement('h3');
         h3.className = 'section-toggle';

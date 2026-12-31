@@ -101,9 +101,9 @@
     // the app rebuilds the whole ingredient list on every change; keep the drum where it was
     const rebuild = window.buildIngredientsPanel;
     window.buildIngredientsPanel = function() {
-        const at = panel.scrollTop;
+        const spot = drumSpot();
         rebuild();
-        panel.scrollTop = at;
+        settleDrum(spot);
     };
 
     // long drink names shrink to fit the line; hover shows the whole name
@@ -231,45 +231,125 @@
         if (h2) h2.dispatchEvent(new MouseEvent('contextmenu', { clientX: e.clientX, clientY: e.clientY }));
     });
 
-    // pulley: wheels, rope and grip follow the drum, and the grip drives it
-    const grip = $('#grip');
-    const TRAVEL = 436;
+    // The drum is a loop: a section that has rolled out of sight is moved round to the other end, so the
+    // list never stops. TURN is one full turn in pixels; 0 = no loop (searching, editing, or too short).
+    let TURN = 0, spots = [], early = 0;
+    function placeSections() {
+        spots.forEach(function(s) {
+            const k = Math.max(0, Math.floor((panel.scrollTop - early - s.end) / TURN) + 1);
+            if (k !== s.k) { s.k = k; s.el.style.transform = k ? 'translateY(' + k * TURN + 'px)' : ''; }
+        });
+    }
+    function measureDrum() {
+        const list = Array.from(panel.querySelectorAll('.ingredient-section')), last = list[list.length - 1];
+        const search = panel.querySelector('input');
+        let turn = 0, spare = 0;
+        if (last && !phone.matches && panelMode !== 'editing' && !(search && search.value.trim())) {
+            const head = list[0].offsetTop, view = panel.clientHeight - head;
+            turn = last.offsetTop + last.offsetHeight - head;
+            // the tallest section must be able to leave at the top before it is needed at the bottom
+            const need = view + Math.max.apply(null, list.map(function(el) { return el.offsetHeight; }));
+            if (turn < view + 100 || need - turn > 120) turn = 0;
+            else { turn = Math.max(turn, need); spare = turn - need; }
+            spots = turn ? list.map(function(el) { return { el: el, k: 0, end: el.offsetTop + el.offsetHeight - head }; }) : [];
+        } else spots = [];
+        TURN = turn;
+        early = Math.min(300, spare / 2);
+        list.forEach(function(el) { el.style.transform = ''; el.style.marginBottom = ''; });
+        if (turn) last.style.marginBottom = 3 * turn + 'px'; // room to roll either way before stepping back a turn
+    }
+    // which section is at the top of the drum, and by how much, so a redraw can put it back there
+    let searched = false;
+    function drumSpot() {
+        const at = panel.scrollTop, pos = TURN ? at % TURN : at;
+        const list = Array.from(panel.querySelectorAll('.ingredient-section'));
+        if (!list.length) return null;
+        const head = list[0].offsetTop;
+        const el = list.find(function(s) { return s.offsetTop + s.offsetHeight - head > pos; }) || list[0];
+        return { name: el.dataset.section, off: pos - (el.offsetTop - head), at: at, loop: TURN > 0 };
+    }
+    function settleDrum(spot) {
+        measureDrum();
+        const list = Array.from(panel.querySelectorAll('.ingredient-section'));
+        const el = spot && list.find(function(s) { return s.dataset.section === spot.name; });
+        const box = panel.querySelector('input'), searching = !!(box && box.value.trim());
+        const fresh = searching !== searched; // a search starts at its first match, and ends back at the top
+        searched = searching;
+        const pos = el && !fresh ? el.offsetTop - list[0].offsetTop + Math.min(spot.off, el.offsetHeight - 1) : 0;
+        if (TURN) { panel.scrollTop = TURN + pos; placeSections(); }
+        else if (fresh || (spot && spot.loop && panelMode !== 'editing')) panel.scrollTop = 0;
+        else if (spot) panel.scrollTop = spot.loop ? pos : spot.at;
+        syncRope();
+    }
+    let sized = '';
+    const drumSizes = new ResizeObserver(function() {
+        const now = [panel.clientHeight].concat(spots.map(function(s) { return s.el.offsetHeight; })).join();
+        if (now === sized) return;
+        sized = now;
+        settleDrum(drumSpot());
+    });
+
+    // pulley: the grip rides the rope round both wheels, one trip for one turn of the drum
+    const grip = $('#grip'), pulley = $('#pulley');
+    const TRAVEL = 436, SIDE = 607, R = 22, BEND = 69, LAP = 2 * SIDE + 2 * BEND, START = 86;
+    const mod = function(v, m) { return ((v % m) + m) % m; };
     function syncRope() {
         const max = panel.scrollHeight - panel.clientHeight;
-        const y = (max > 0 ? panel.scrollTop / max : 0) * TRAVEL;
-        grip.style.transform = 'translateY(' + y + 'px)';
-        document.querySelectorAll('#pulley .wheel').forEach(function(w) { w.style.transform = 'rotate(' + (y / 24) + 'rad)'; });
-        $('#pulley .twist1').style.strokeDashoffset = y;
-        $('#pulley .twist2').style.strokeDashoffset = -y;
+        const y = TURN ? panel.scrollTop % TURN / TURN * LAP : (max > 0 ? panel.scrollTop / max : 0) * TRAVEL;
+        const r = mod(START + y, LAP); // along the rope from the right side of the top wheel
+        let gx = R, gy = r, lean = 0;
+        if (r > 2 * SIDE + BEND) { const a = (r - 2 * SIDE - BEND) / BEND * Math.PI; gx = -R * Math.cos(a); gy = -R * Math.sin(a); lean = Math.PI + a; }
+        else if (r > SIDE + BEND) { gx = -R; gy = 2 * SIDE + BEND - r; lean = Math.PI; }
+        else if (r > SIDE) { const a = (r - SIDE) / BEND * Math.PI; gx = R * Math.cos(a); gy = SIDE + R * Math.sin(a); lean = a; }
+        grip.style.transform = 'translate(' + (gx - R) + 'px,' + (gy - START) + 'px) rotate(' + lean + 'rad)';
+        // ten whole spins and a whole number of rope twists per trip, so nothing jumps at the join
+        document.querySelectorAll('#pulley .wheel').forEach(function(w) { w.style.transform = 'rotate(' + y / LAP * 3600 + 'deg)'; });
+        $('#pulley .twist').style.strokeDashoffset = -y;
+    }
+    // where on the rope the pointer is closest to
+    function alongRope(e) {
+        const box = pulley.getBoundingClientRect(), s = stage.getBoundingClientRect().width / stage.offsetWidth;
+        const x = (e.clientX - box.left) / s - 471, y = (e.clientY - box.top) / s - 202;
+        const turnBy = function(a) { return Math.max(0, Math.min(Math.PI, a)) / Math.PI * BEND; };
+        if (y > SIDE) return SIDE + turnBy(Math.atan2(y - SIDE, x));
+        if (y < 0) return 2 * SIDE + BEND + turnBy(Math.atan2(-y, -x));
+        return x >= 0 ? y : 2 * SIDE + BEND - y;
     }
     let held = null;
     grip.addEventListener('pointerdown', function(e) {
-        held = { y: e.clientY, top: panel.scrollTop };
+        held = { last: alongRope(e), y: e.clientY, top: panel.scrollTop, pos: TURN ? panel.scrollTop % TURN / TURN : 0 };
         grip.setPointerCapture(e.pointerId);
         e.preventDefault();
     });
-    grip.addEventListener('pointerup', function() { held = null; });
+    ['pointerup', 'pointercancel'].forEach(function(n) { grip.addEventListener(n, function() { held = null; }); });
     grip.addEventListener('pointermove', function(e) {
         if (!held) return;
+        if (TURN) {
+            const now = alongRope(e);
+            held.pos += (mod(now - held.last + LAP / 2, LAP) - LAP / 2) / LAP; // the short way round
+            held.last = now;
+            panel.scrollTop = TURN + mod(held.pos, 1) * TURN;
+            return;
+        }
         const s = stage.getBoundingClientRect().width / stage.offsetWidth;
         panel.scrollTop = held.top + (e.clientY - held.y) / s / TRAVEL * (panel.scrollHeight - panel.clientHeight);
     });
-    panel.addEventListener('scroll', syncRope, { passive: true });
+    panel.addEventListener('scroll', function() {
+        if (TURN) {
+            if (panel.scrollTop < TURN / 2) panel.scrollTop += TURN;
+            else if (panel.scrollTop >= TURN * 2.5) panel.scrollTop -= TURN;
+            placeSections();
+        }
+        syncRope();
+    }, { passive: true });
 
     // collapse-all lever drives the app's own button
     const allLever = $('#all-lever');
     allLever.addEventListener('click', function() { const b = $('#toggle-all-btn'); if (b) b.click(); });
 
-    let opened = false;
     function dress() {
         const search = panel.querySelector('input');
         if (search) search.placeholder = 'Search ingredients';
-        // shelves start open, as drawn (the old page starts them shut)
-        const start = !opened && panel.querySelector('.ingredient-section') && panel.querySelector('#toggle-all-btn');
-        if (start) {
-            opened = true;
-            if (start.textContent.indexOf('Expand') !== -1) { start.click(); return; }
-        }
         panel.classList.toggle('editing', panelMode === 'editing');
         const move = function(id, box, before) {
             if (phone.matches) return; // the phone layout keeps the app's own buttons
@@ -295,7 +375,10 @@
             usePlaceholderOnError(img);
             section.appendChild(img);
         });
-        syncRope();
+        settleDrum(drumSpot()); // the shelves have their final height now
+        drumSizes.disconnect();
+        drumSizes.observe(panel);
+        panel.querySelectorAll('.ingredient-section').forEach(function(s) { drumSizes.observe(s); });
     }
     new MutationObserver(dress).observe(panel, { childList: true });
     dress();

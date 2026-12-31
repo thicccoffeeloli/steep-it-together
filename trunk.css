@@ -99,18 +99,18 @@ body.home-page { margin: 0; padding: 0; height: 100vh; overflow: hidden; display
 /* cog and wrench */
 #cog-board, #fix-board { position: absolute; z-index: 20; }
 #cog-board { left: 18px; top: 132px; width: 54px; }
-#fix-board { left: 246px; top: 107px; width: 30px; }
+#fix-board { left: 55px; top: 377px; width: 23px; } /* on the case's left side */
 #stage summary { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-sizing: border-box; background: #d9a441; border: 3px solid #b9832f; }
 #cog-board summary { width: 54px; height: 54px; border-radius: 9px; box-shadow: inset 0 3px 0 #f2cd7e, 0 5px 0 #7d551c; color: #4f2f1b; }
 #cog-board summary svg { width: 38px; height: 38px; }
-#fix-board summary { width: 30px; height: 23px; border-width: 2px; border-radius: 8px 8px 3px 3px; color: #4f2f1b; }
+#fix-board summary { width: 23px; height: 34px; border-width: 2px; border-radius: 8px 3px 3px 8px; color: #4f2f1b; }
 #fix-board summary svg { width: 16px; height: 16px; }
 #cog-board .board { position: absolute; left: -12px; top: 72px; width: 70px; box-sizing: border-box; padding: 8px 3px; display: flex; flex-direction: column; gap: 8px; align-items: center; background: #c9935a; border: 3px solid #5a351c; border-radius: 9px; box-shadow: 0 8px 14px rgba(0,0,0,.35); animation: drop .3s cubic-bezier(.3,1.35,.5,1); }
 #cog-board .board .mode-switch { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 58px; min-height: 64px; margin: 0; padding: 4px 2px; background: #f8edd3; border: 2px solid #5a351c; border-radius: 7px; box-shadow: 0 3px 0 rgba(60,30,8,.45); font: 400 12px/1.2 'Fredoka'; color: #3b2314; }
 .mode-switch-track, .board .mode-switch-label:not(.is-on) { display: none !important; }
 #alpha-toggle-btn::before { content: 'ORDER'; font-weight: 600; } #display-mode-btn::before { content: 'MODE'; font-weight: 600; }
 .board .settings-link { font: 600 11px 'Fredoka'; color: #2e180a; }
-#fix-board .board { position: absolute; left: -60px; top: 26px; padding: 6px; background: #f8edd3; border: 3px solid #b9832f; border-radius: 10px; box-shadow: 0 5px 10px rgba(0,0,0,.35); }
+#fix-board .board { position: absolute; left: 29px; top: -4px; padding: 6px; background: #f8edd3; border: 3px solid #b9832f; border-radius: 10px; box-shadow: 0 5px 10px rgba(0,0,0,.35); }
 #fix-board .board button { width: 136px; margin: 0; padding: 4px; background: #f1e2c4; border: 0; border-radius: 6px; font: 600 12px 'Fredoka'; }
 #all-lever .shut, #all-lever.shut .open { display: none; } #all-lever.shut .shut { display: inline; }
 #all-lever { z-index: 9; }
