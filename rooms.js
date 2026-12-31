@@ -55,7 +55,7 @@
     }
 
     // swiping: only a clearly sideways move counts, and never on something that is dragged itself
-    let from = null;
+    let from = null, frame = 0;
     stage.addEventListener('touchstart', function(e) {
         const own = e.target.closest('input, textarea, canvas, .sticker, #sticker-shelf, #cup-editor');
         from = html.classList.contains('rooms') && e.touches.length === 1 && !own ? { x: e.touches[0].clientX, y: e.touches[0].clientY, on: false } : null;
@@ -70,12 +70,15 @@
         }
         if (e.cancelable) e.preventDefault();
         stage.classList.remove('sliding');
-        from.dx = dx; place(dx);
+        stage.classList.add('dragging');
+        from.dx = dx;
+        if (!frame) frame = requestAnimationFrame(function() { frame = 0; if (from && from.on) place(from.dx); });
     }, { passive: false });
     function end() {
         if (from && from.on) show(now + (from.dx < -110 ? 1 : from.dx > 110 ? -1 : 0));
         from = null;
     }
+    stage.addEventListener('transitionend', function(e) { if (e.target === stage) stage.classList.remove('dragging'); });
     stage.addEventListener('touchend', end); stage.addEventListener('touchcancel', end);
     window.addEventListener('resize', setUp);
     setUp();

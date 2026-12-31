@@ -20,3 +20,8 @@ html.rooms { overflow: hidden; }
 html.rooms body.home-page { position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden; overflow: clip; }
 html.rooms #stage > .deco:first-of-type > div:first-child { display: none; } /* the flourish under the big title */
 html.rooms #practice-tag { bottom: 62px !important; }
+/* smoothness: slide one ready-made layer, and let the sign come to rest */
+html.rooms #stage.dragging { will-change: transform; }
+html.rooms #sign { animation-iteration-count: 2; }
+/* shelves scrolled out of sight are not laid out or drawn */
+html.rooms #stage .ingredient-section { content-visibility: auto; contain-intrinsic-size: auto 330px; }

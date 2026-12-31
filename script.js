@@ -189,7 +189,9 @@ function usePlaceholderOnError(img) {
 
 // Bumped after every successful upload so freshly-set image src's don't
 // come back from the browser's cache showing the old (or missing) picture.
-let iconCacheBust = Date.now();
+// Starts the same on every visit, so the browser can keep the pictures instead
+// of downloading them all again each time the app opens.
+let iconCacheBust = 1;
 
 // Which ingredient the hidden file input below is currently uploading for.
 let iconUploadTargetName = null;
@@ -440,7 +442,7 @@ fetch('/combos')
         // Tried/untried tints depend on this data - re-render in case the
         // ingredients panel already drew itself (from the separate
         // /ingredients fetch) before this one came back.
-        buildIngredientsPanel();
+        refreshIngredientMarks();
         // A no-op unless /pairings has already loaded too - whichever of
         // the two finishes second is the one that does the real catch-up.
         if (linkGoodBrewedPairings()) renderPotentialPairings();
@@ -1366,15 +1368,41 @@ function createIngredientEl(name, sectionIndex, itemIndex) {
         li.appendChild(removeBtn);
     }
 
-    if (cauldronItems.includes(name)) {
-        li.classList.add('selected');
+    markInCauldron(li, cauldronItems.includes(name));
+
+    return li;
+}
+
+function markInCauldron(li, inPot) {
+    li.classList.toggle('selected', inPot);
+    const old = li.querySelector('.selected-badge');
+    if (inPot && !old) {
         const badge = document.createElement('span');
         badge.className = 'selected-badge';
         badge.textContent = '✓';
         li.appendChild(badge);
-    }
+    } else if (!inPot && old) old.remove();
+}
 
-    return li;
+// For when only the marks on the tiles can have changed (in the cauldron or not,
+// tried or not): updates those in place. Rebuilding the whole panel for every
+// tap made phones stutter.
+function refreshIngredientMarks() {
+    const tiles = document.querySelectorAll('#ingredients-panel .ingredient[data-name]');
+    if (panelMode !== 'view' || !tiles.length) { buildIngredientsPanel(); return; }
+    const triedNames = new Set();
+    combinations.forEach(function(combo) {
+        if (comboIsTried(combo)) combo.ingredients.forEach(function(i) { triedNames.add(i); });
+    });
+    tiles.forEach(function(li) {
+        const tried = triedNames.has(li.dataset.name);
+        markInCauldron(li, cauldronItems.includes(li.dataset.name));
+        li.classList.toggle('tried-chip', tried);
+        li.classList.toggle('untried-chip', !tried);
+        const text = tried ? 'Tried' : 'Not yet tried';
+        if (li.dataset.nativeTitle !== undefined) li.dataset.nativeTitle = text; // its tooltip is open (tooltip.js)
+        else if (li.title !== text) li.title = text;
+    });
 }
 
 // Persists the whole ingredients list to ingredients.json via the server.
@@ -2270,7 +2298,7 @@ function addToCauldron(name) {
     if (cauldronItems.includes(name)) return; // no duplicates
     cauldronItems.push(name);
     renderCauldron();
-    buildIngredientsPanel();
+    refreshIngredientMarks();
     renderPotentialPairings();
     resetDrinkOutput();
 }
@@ -2280,7 +2308,7 @@ function removeFromCauldron(name) {
     if (idx === -1) return;
     cauldronItems.splice(idx, 1);
     renderCauldron();
-    buildIngredientsPanel();
+    refreshIngredientMarks();
     renderPotentialPairings();
     resetDrinkOutput();
 }
@@ -2288,7 +2316,7 @@ function removeFromCauldron(name) {
 function clearCauldron() {
     cauldronItems = [];
     renderCauldron();
-    buildIngredientsPanel();
+    refreshIngredientMarks();
     renderPotentialPairings();
     resetDrinkOutput();
 
@@ -2759,7 +2787,7 @@ randomBrewBtn.addEventListener('click', function() {
 
     cauldronItems = picked;
     renderCauldron();
-    buildIngredientsPanel();
+    refreshIngredientMarks();
     renderPotentialPairings();
     resetDrinkOutput();
 
@@ -2834,7 +2862,7 @@ saveBtn.addEventListener('click', function() {
         if (data.success) {
             currentMatches[outputTemp] = newCombo;
             document.getElementById('delete-entry-btn').style.display = 'inline-block';
-            buildIngredientsPanel(); // tried/untried tint depends on combinations
+            refreshIngredientMarks(); // tried/untried tint depends on combinations
             // A good 2-ingredient brew becomes a recommended pairing for
             // both ingredients (see linkGoodBrewedPairings).
             if (linkGoodBrewedPairings(newCombo)) renderPotentialPairings();
@@ -2857,7 +2885,7 @@ deleteEntryBtn.addEventListener('click', function() {
         body: JSON.stringify(combinations)
     }).then(function() {
         showOutputForCurrentTab(); // falls back to the generated name / another temp's entry, and hides this button
-        buildIngredientsPanel(); // tried/untried tint depends on combinations
+        refreshIngredientMarks(); // tried/untried tint depends on combinations
         showToast('✓ Entry deleted');
     });
 });
